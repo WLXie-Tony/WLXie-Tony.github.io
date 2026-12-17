@@ -22,7 +22,7 @@
   const ivory = '#f3f0e9';
   const gray = '#b7b5b0';
   const mono = '"IBM Plex Mono", Consolas, monospace';
-  const italic = '"Instrument Serif", Georgia, serif';
+  const reviewFont = size => '500 ' + size + 'px system-ui, sans-serif';
   const tau = 2 * Math.PI;
   const clamp = x => Math.max(0, Math.min(x, 1));
   const mix = (a, b, k) => a + (b - a) * k;
@@ -37,12 +37,16 @@
 
   // Illustrative review fragments, independent of the published studies.
   const example = ['“Loved the food.', 'Won’t be back.”'];
-  const phrases = ['“Once was enough.”', '“Won’t be back.”', '“I’ll go elsewhere.”'];
+  const phrases = ['“No volveré.”', '“' + example[1], '“一次就够了”'];
+  const translations = ['I won’t return.', '', 'Once was enough.'];
   const reviews = [
-    example.join(' '), '“Once was enough.”', '“I’ll go elsewhere.”',
-    '“Next time I’ll book ahead.”', '“Worth the wait.”',
-    '“The staff remembered my name.”', '“A lovely room, but so loud.”',
-    '“Already booked another night.”', '“I’d go back for the bread alone.”'
+    example.join(' '), '“Worth the wait.”', phrases[2], phrases[0],
+    '“Je reviendrai.”', '“Too loud to talk.”', '“下次还来”',
+    '“Ottimo caffè.”', '“I miss the old menu.”', '“Gern wieder.”',
+    '“Tardaron mucho.”', '“Perfect for two.”', '“Un peu cher.”',
+    '“The staff remembered my name.”', '“等了好久”', '“Great coffee, cold toast.”',
+    '“Next time I’ll book ahead.”', '“Ya reservé otra mesa.”', '“I’d bring friends.”',
+    '“Le pain était excellent.”', '“Same time next week?”', '“We left early.”'
   ];
 
   let W, H, mobile, rect, count, cloud, pixels, words, streams;
@@ -50,7 +54,7 @@
   let renderer, frame = 0, lastTime = 0, visible = true, seconds = 0;
   const pointer = { x: 0, y: 0, on: false, touch: false, dx: 0, dy: 0 };
   const marker = { x: 0, y: 0 };
-  let waveHeight, waveTop;
+  let waveHeight, waveTop, voices;
 
   // Four floats per particle: x, y, diameter and opacity (negative for warm light).
   function webGLRenderer(node) {
@@ -134,21 +138,25 @@
     };
   }
 
-  // Sample the actual italic letterforms, then place their centres in the diagram.
+  // Measure once at layout time so captions fit without horizontal compression.
+  function fitReviews(ctx, lines, width, limit) {
+    ctx.font = reviewFont(100);
+    const widest = Math.max(...lines.map(line => ctx.measureText(line).width));
+    return Math.min(limit, width * 100 / widest);
+  }
+
   // The same points move from the wave into the review and on to the pattern.
   function lettering(lines, maxWidth, maxHeight, centreY) {
     const bitmap = document.createElement('canvas');
     const ctx = bitmap.getContext('2d', { willReadFrequently: true });
-    ctx.font = 'italic 100px ' + italic;
-    const width = Math.max(...lines.map(line => ctx.measureText(line).width));
-    const size = Math.min(maxWidth * 100 / width, maxHeight / lines.length);
-    const font = 'italic ' + size + 'px ' + italic;
+    const size = fitReviews(ctx, lines, maxWidth, maxHeight / lines.length);
+    const font = reviewFont(size);
     const padding = size * .22;
     bitmap.width = Math.ceil(maxWidth + padding * 2);
     bitmap.height = Math.ceil(lines.length * size + 2 * padding);
     ctx.font = font;
     ctx.fillStyle = ivory;
-    const left = (bitmap.width - width * size / 100) / 2;
+    const left = (bitmap.width - Math.max(...lines.map(line => ctx.measureText(line).width))) / 2;
     const baseline = padding + size * .78;
     lines.forEach((line, j) => ctx.fillText(line, left, baseline + j * size));
     const x = rect.x + (rect.w - bitmap.width) / 2;
@@ -165,7 +173,51 @@
       targets[2 * i] = x + index % bitmap.width + rand();
       targets[2 * i + 1] = y + Math.floor(index / bitmap.width) + rand();
     }
-    return { x: x + left, y: y + baseline, font, lines, size, targets };
+    return { x: x + left, y: y + baseline, font, size, targets };
+  }
+
+  // Leave space for the moving locator and the review that grows out of the wave.
+  // Each anchor is a fraction of the wave's width and height, followed by depth.
+  function scatterReviews() {
+    const rand = random(592);
+    const { x: left, w } = rect;
+    const anchors = mobile ? [
+      [.19, .10, .94], [.81, .23, .85], [.16, .49, .76],
+      [.81, .88, .60], [.79, .56, .38]
+    ] : [
+      [.16, .09, .91], [.79, .23, .87], [.16, .82, .83],
+      [.81, .91, .66], [.13, .44, .57], [.87, .55, .62],
+      [.54, -.04, .45], [.48, 1.04, .42], [.93, .02, .38],
+      [.04, .62, .27], [.71, .40, .26], [.32, .28, .32]
+    ];
+    const base = mobile ? Math.min(16, w * .044) : Math.min(22, Math.max(15, w * .036));
+    const capacity = mobile ? (waveHeight < 150 ? 4 : 5)
+      : w < 360 || waveHeight < 300 ? 6 : w < 480 ? 9 : 12;
+    return anchors.slice(0, capacity).map(([u, v, depth], i) => {
+      const index = i + 1;
+      const size = fitReviews(ui, [reviews[index]], w * .37, Math.round(base * (.62 + .38 * depth)));
+      const font = reviewFont(size);
+      ui.font = font;
+      const width = Math.ceil(ui.measureText(reviews[index]).width) + 10;
+      const height = Math.ceil(size * 1.25) + 8;
+      const x = Math.min(left + u * w, W - width / 2 - 12);
+      const y = waveTop + waveHeight * v;
+      // Supersample even on standard-density screens for subpixel motion.
+      const sprite = document.createElement('canvas');
+      sprite.width = width * 2;
+      sprite.height = height * 2;
+      const ctx = sprite.getContext('2d');
+      ctx.scale(2, 2);
+      ctx.font = font;
+      ctx.textBaseline = 'middle';
+      ctx.strokeStyle = '#090a0bd9';
+      ctx.fillStyle = ivory;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 3;
+      ctx.strokeText(reviews[index], 5, height / 2);
+      ctx.fillText(reviews[index], 5, height / 2);
+      return { index, x, y, width, height, sprite, depth, phase: rand() * tau };
+    });
   }
 
   function layout() {
@@ -190,6 +242,12 @@
     words = lettering(example, .96 * w, h * .62, rect.y + h * .46);
     ui.font = words.font;
     words.underline = ui.measureText('Won’t be back').width;
+    words.width = ui.measureText(example[0]).width;
+    words.quote = ui.measureText('“').width;
+    words.initialSize = Math.min(mobile ? 16 : 22, w * .046, waveHeight * .115);
+    voices = scatterReviews();
+    words.phraseSize = fitReviews(ui, phrases, .46 * w, Math.min(30, h * .12));
+    words.glossSize = fitReviews(ui, translations, .45 * w, Math.max(11, words.phraseSize * .62));
     // Precompute two particle arrangements. Three streams of language converge,
     // then a single clean trace emerges from a field of scattered observations.
     const rand = random(831);
@@ -242,7 +300,18 @@
     return .5 - .264 * Math.cos(t * 17) * Math.exp(-t * t * 24);
   }
 
-  function drawPoints(p) {
+  // Both canvases follow the same growing review, including mid-scroll.
+  function reviewPose(p) {
+    const zoom = ramp(.073, .274, p);
+    const size = mix(words.initialSize, words.size, zoom);
+    const scale = size / words.size;
+    const width = words.width * scale;
+    const x = mix(rect.x + rect.w * .47, words.x + words.width / 2, zoom) - width / 2;
+    const y = mix(waveTop + waveHeight * .67, words.y, zoom);
+    return { x, y, width, size, scale, zoom };
+  }
+
+  function drawPoints(p, pose) {
     const { x, y, w, h } = rect;
     const time = seconds;
     phase1 = .48 * Math.sin(time * .5);
@@ -257,6 +326,9 @@
     const scale = mobile ? 1.36 : 1.7;
     const glow = .86 + .14 * Math.cos(time * 1.44);
     const stagger = 1 - ramp(0, .14, p);
+    // Keep the letterforms readable while particles cross them in either direction.
+    const light = p < waveEnd ? 1 - .62 * ramp(.10, .185, p) * ramp(.28, .21, p)
+      : 1 - .78 * ramp(.375, .445, p) * ramp(.56, .48, p);
     let near = pointer.touch ? 32 ** 2 : 14 ** 2;
     let selected = -1;
     const test = pointer.on && p < .13 && (mobile ? pointer.y < H * .43 : pointer.x > W * .51);
@@ -282,8 +354,10 @@
         const bright = .35 + .35 * z + .24 * (v + 1) * .5;
         const focal = .78 + .22 * Math.sin(time * 1.19 + 11 * r + 5 * u);
         const show = 1 - stagger * (1 - animation);
-        px = mix(x + w * xPos, words.targets[k], gather) + arc * w * offset;
-        py = mix(waveTop + waveHeight * yPos, words.targets[k + 1], gather) + arc * h;
+        const tx = pose.x + (words.targets[k] - words.x) * pose.scale;
+        const ty = pose.y + (words.targets[k + 1] - words.y) * pose.scale;
+        px = mix(x + w * xPos, tx, gather) + arc * w * offset;
+        py = mix(waveTop + waveHeight * yPos, ty, gather) + arc * h;
         size = mix((shining ? scale * 2 : scale * (.63 + z)) + (z > .998 ? 2 : 0), textDot, gather);
         alpha = mix(mask * deep * bright * (shining ? glow : focal) * (.69 + .31 * show), .92, gather);
         warm = hot;
@@ -306,17 +380,18 @@
       pixels[i * 4] = px;
       pixels[i * 4 + 1] = py;
       pixels[i * 4 + 2] = size;
-      pixels[i * 4 + 3] = warm ? -alpha : alpha;
+      pixels[i * 4 + 3] = (warm ? -alpha : alpha) * light;
     }
     renderer.draw(count);
 
     const u = .53 + glideX * .8;
-    const a = ramp(.073, waveEnd, p), b = ramp(.38, .61, p), c = ramp(.7, .93, p);
-    marker.x = mix(x + w * (u - .02), words.x + words.underline * .5, a);
-    marker.y = mix(waveTop + waveHeight * wave(u, 0), words.y + words.size * 1.16, a);
+    // Skirt the left edge of the growing text before tracing its underline.
+    const a = ramp(.08, .16, p), b = ramp(.38, .61, p), c = ramp(.7, .93, p);
+    const start = pose.x - (1 - ramp(.2, .24, p)) * w * .055;
+    marker.x = mix(x + w * (u - .02), start, a) + words.underline * .5 * ramp(.226, .32, p);
+    marker.y = mix(waveTop + waveHeight * wave(u, 0), pose.y + pose.size * 1.16, ramp(.13, .215, p));
     marker.x = mix(mix(marker.x, x + .904 * w, b), x + .57 * w, c);
-    marker.y = mix(mix(marker.y, y + .5 * h, b), y + h * pulse(.57), c)
-      - b * (1 - b) * .5 * h;
+    marker.y = mix(mix(marker.y, y + .5 * h, ramp(.5, .61, p)), y + h * pulse(.57), c);
     return selected;
   }
 
@@ -337,15 +412,56 @@
     ui.stroke();
   }
 
-  function trace(text, opacity) {
-    ui.fillStyle = ivory;
-    ui.globalAlpha = opacity;
+  // The first sentence disperses. The second becomes the middle stream.
+  function drawReview(p, point, pose) {
+    const { x, y, width, size, scale, zoom } = pose;
+    const over = pointer.on && p < .1 && pointer.x >= x && pointer.x <= x + width &&
+      pointer.y > y - size && pointer.y < y + size * 1.25;
+    const opacity = over ? 1 : mix(.9, .68, zoom);
+    const group = ramp(.426, .565, p);
+    ui.save();
     ui.textAlign = 'left';
-    ui.font = text.font;
-    text.lines.forEach((s, i) => ui.fillText(s, text.x, text.y + i * text.size));
+    ui.font = words.font;
+    ui.strokeStyle = '#090a0bcc';
+    ui.lineJoin = 'round';
+    if (p < .444) {
+      ui.save();
+      ui.translate(x, y);
+      ui.scale(scale, scale);
+      ui.fillStyle = ivory;
+      ui.globalAlpha = opacity * ramp(.444, .375, p);
+      if (zoom < 1) {
+        ui.lineWidth = (1 - zoom) * 3 / scale;
+        ui.strokeText(example[0], 0, 0);
+      }
+      ui.fillText(example[0], 0, 0);
+      ui.restore();
+    }
+    const targetY = rect.y + .5 * rect.h + words.phraseSize * .34;
+    const s = mix(scale, words.phraseSize / words.size, group);
+    ui.translate(mix(x, rect.x, group), mix(y + size, targetY, group));
+    ui.scale(s, s);
+    const offset = words.quote * group;
+    const outline = 1 - zoom + 4 * group * (1 - group);
+    if (outline > 0) {
+      ui.globalAlpha = opacity;
+      ui.lineWidth = 3 * outline / s;
+      ui.strokeText(example[1], offset, 0);
+    }
+    ui.fillStyle = ivory;
+    ui.globalAlpha = opacity * (1 - group);
+    ui.fillText(example[1], offset, 0);
+    if (group > 0) {
+      ui.fillStyle = orange;
+      ui.globalAlpha = group * ramp(.79, .69, p);
+      ui.fillText('“', offset - words.quote, 0);
+      ui.fillText(example[1], offset, 0);
+    }
+    ui.restore();
+    return over ? 0 : point;
   }
 
-  function drawLabels(p) {
+  function drawLabels(p, point, pose) {
     const { x, y, w, h } = rect;
     const fs = mobile || w < 325 ? 10 : 12;
     const qa = ramp(.18, .28, p) * ramp(.444, .375, p);
@@ -368,28 +484,35 @@
       ui.strokeStyle = thread;
       ui.stroke();
 
-      // A few voices remain readable in the noise before one comes into focus.
-      ui.font = 'italic ' + Math.min(26, Math.max(16, w * .039), h * .092) + 'px ' + italic;
-      ui.textAlign = 'center';
-      ui.fillStyle = ivory;
-      const drift = Math.sin(seconds * .53);
-      const resolve = ramp(.01, .16, p);
-      ui.globalAlpha = .65 * (1 - resolve);
-      ui.fillText(reviews[4], x + w * (.2 + .13 * resolve), waveTop + waveHeight * (.113 + .018 * drift));
-      ui.fillText(reviews[1], x + w * (.79 - .13 * resolve), waveTop + waveHeight * (.53 - .025 * drift));
-      ui.fillText(reviews[3], x + w * (.32 + .18 * resolve), waveTop + waveHeight * (.91 - .024 * drift));
+      // Fainter voices disperse first as the review takes shape.
+      for (const v of voices) {
+        const fade = ramp(.045 * v.depth, .09 + .07 * v.depth, p);
+        if (fade === 1) continue;
+        const time = seconds * (.26 + v.depth * .34) + v.phase;
+        const drift = (mobile ? 2 : 5) * (.6 + v.depth);
+        const cx = mix(v.x, x + w * .5, fade * .15) + drift * Math.sin(time);
+        const cy = mix(v.y, y + h * .46, fade * .15) + drift * Math.cos(time * .83);
+        const dx = Math.max(0, Math.abs(marker.x - cx) - v.width / 2);
+        const dy = Math.max(0, Math.abs(marker.y - cy) - v.height / 2);
+        const clear = ramp(3, 27, Math.hypot(dx, dy));
+        const over = pointer.on && p < .1 && Math.abs(pointer.x - cx) < v.width / 2 &&
+          Math.abs(pointer.y - cy) < v.height / 2 && clear > .4;
+        if (over) point = v.index;
+        const brightness = .14 + .63 * v.depth + .075 * Math.sin(time * 1.6);
+        ui.globalAlpha = (over ? 1 : brightness * clear) * (1 - fade);
+        ui.drawImage(v.sprite, cx - v.width / 2, cy - v.height / 2, v.width, v.height);
+      }
     }
+    if (p < .79) point = drawReview(p, point, pose);
     if (qa > 0) {
       label('EXAMPLE REVIEW', words.x, header, qa, gray, 'left', fs);
-      trace(words, .68 * qa);
       const width = ramp(.226, .32, p) * words.underline;
-      const underline = words.y + words.size * 1.16;
-      line(words.x, underline, words.x + width, underline, qa, orange);
+      const underline = pose.y + pose.size * 1.16;
+      line(pose.x, underline, pose.x + width, underline, qa, orange);
     }
     if (sa > 0) {
-      label('REVIEW FRAGMENTS', x, header, sa, gray, 'left', fs);
-      label('INTENT', x + w, header, sa, orange, 'right', fs);
-      ui.font = 'italic ' + Math.min(w * .071, h * .145) + 'px ' + italic;
+      label('REVIEW EXCERPTS', x, header, sa, gray, 'left', fs);
+      label('NO PLANS TO RETURN', x + w, header, sa, orange, 'right', fs);
       ui.textAlign = 'left';
       phrases.forEach((phrase, index) => {
         const lane = index - 1;
@@ -397,7 +520,13 @@
         const row = y + h * stream(0, lane);
         ui.globalAlpha = sa;
         ui.fillStyle = tone;
-        ui.fillText(phrase, x, row + Math.min(w * .018, h * .035), w * .454);
+        if (translations[index]) {
+          ui.font = reviewFont(words.phraseSize);
+          ui.fillText(phrase, x, row);
+          ui.fillStyle = gray;
+          ui.font = reviewFont(words.glossSize);
+          ui.fillText(translations[index], x, row + words.glossSize * 1.55);
+        }
         ui.beginPath();
         for (let i = 0; i <= 70; i++) {
           const t = i / 70;
@@ -449,6 +578,7 @@
     ui.arc(marker.x, marker.y, radius * 3.4 * breath, 0, tau);
     ui.strokeStyle = orange;
     ui.stroke();
+    return point;
   }
 
   let lastTip = '', tipW = 0, tipH = 0, tipPoint = -1, tipX = 0, tipY = 0;
@@ -518,8 +648,8 @@
         const tap = matchMedia('(pointer: coarse)').matches;
         hint.textContent = [
           tap ? 'Tap a point to read a review' : 'Hover a point to read a review',
-          'Experience and intent',
-          'Three ways to say it',
+          'A closer look at one review',
+          'Three ways to say “I won’t be back”',
           'From words to behavior',
         ][index];
       }
@@ -544,9 +674,9 @@
       pointer.dx = mix(pointer.dx, follow ? (pointer.x / W - .5) * 2 : 0, damp);
       pointer.dy = mix(pointer.dy, follow ? (pointer.y / H - .5) * 2 : 0, damp);
     }
-    const point = drawPoints(current);
-    drawLabels(current);
-    tooltip(point);
+    const pose = reviewPose(current);
+    const point = drawPoints(current, pose);
+    tooltip(drawLabels(current, point, pose));
     drawCopy(current);
     if (!reduced.matches && (current !== destination || current < .28)) kick();
     else lastTime = 0;
@@ -635,7 +765,7 @@
   }, { once: true });
   resize();
   if (document.fonts) {
-    Promise.all([document.fonts.load('italic 72px ' + italic), document.fonts.load('500 12px ' + mono)])
+    document.fonts.load('500 12px ' + mono)
       .then(() => resize(true), () => resize(true));
   }
 })();

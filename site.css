@@ -160,7 +160,7 @@ h1 em, .act-3 em { color: var(--signal) }
 }
 .hero-tip.on { opacity: 1 }
 .tip-film { color: var(--muted); font-size: 10px }
-.tip-text { font: italic 22px/1.15 var(--serif); margin-top: 8px }
+.tip-text { font: 500 17px/1.4 system-ui, sans-serif; letter-spacing: .01em; margin-top: 8px }
 
 /* Profile and research questions */
 .about-layout, .questions, .experiment, .contact-inner {
