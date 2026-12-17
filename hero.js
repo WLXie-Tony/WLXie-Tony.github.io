@@ -40,13 +40,16 @@
   const phrases = ['“No volveré.”', '“' + example[1], '“一次就够了”'];
   const translations = ['I won’t return.', '', 'Once was enough.'];
   const reviews = [
-    example.join(' '), '“Worth the wait.”', phrases[2], phrases[0],
-    '“Je reviendrai.”', '“Too loud to talk.”', '“下次还来”',
+    example.join(' '),
+    // Even the smallest screens show these four alongside the main review.
+    '「また来たい」', phrases[2], phrases[0], '“조금 짰어요”',
+    '“Worth the wait.”', '“Je reviendrai.”',
     '“Ottimo caffè.”', '“I miss the old menu.”', '“Gern wieder.”',
     '“Tardaron mucho.”', '“Perfect for two.”', '“Un peu cher.”',
     '“The staff remembered my name.”', '“等了好久”', '“Great coffee, cold toast.”',
     '“Next time I’ll book ahead.”', '“Ya reservé otra mesa.”', '“I’d bring friends.”',
-    '“Le pain était excellent.”', '“Same time next week?”', '“We left early.”'
+    '“Le pain était excellent.”', '“Same time next week?”', '“We left early.”',
+    '“Too loud to talk.”', '“下次还来”'
   ];
 
   let W, H, mobile, rect, count, cloud, pixels, words, streams;
