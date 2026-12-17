@@ -1,2112 +1,312 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090a0b">
-  <meta name="description"
-    content="Wenlan (Tony) Xie studies text as data, large language models, and financial economics at the University of Chicago.">
-  <meta property="og:title" content="Wenlan (Tony) Xie — Economics Research">
-  <meta property="og:description"
-    content="Finding signal in the noise. Research at the intersection of language and markets.">
+  <title>Wenlan (Tony) Xie | Review Analysis &amp; Customer Retention</title>
+  <meta name="description" content="Wenlan (Tony) Xie studies economics at the University of Chicago. Explore his interests in online review analysis, customer retention, sentiment and investor attention.">
+  <link rel="canonical" href="https://wenlanxie.com/">
+  <meta property="og:title" content="Wenlan (Tony) Xie — Review Analysis &amp; Customer Retention">
+  <meta property="og:description" content="What do people write in online reviews, and what do they do next? Research on language, consumer behavior and financial markets.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://wenlanxie.com/">
-  <title>Wenlan (Tony) Xie | Online Reviews and Customer Retention</title>
+  <meta property="og:image" content="https://wenlanxie.com/images/cinema-after-hours.webp">
+  <meta property="og:image:alt" content="A beam of light crosses an empty movie theater.">
   <link rel="icon" type="image/svg+xml" href="images/wenlan-mark.svg">
-  <style>
-    :root {
-      --paper: #111214;
-      --ink: #f2f1ed;
-      --muted: #a2a4a8;
-      --line: rgba(242, 241, 237, .16);
-      --night: #090a0b;
-      --blue-light: #deded9;
-      --signal: #ff5b30;
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    }
-
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      background: var(--night);
-      color: var(--ink);
-      font: 16px/1.55 var(--font);
-      overflow-x: hidden;
-    }
-
-    body.menu-open {
-      overflow: hidden;
-    }
-
-    ::selection {
-      background: var(--blue-light);
-      color: var(--night);
-    }
-
-    a {
-      color: inherit;
-    }
-
-    button {
-      font: inherit;
-    }
-
-    section[id],
-    div[id] {
-      scroll-margin-top: 68px;
-    }
-
-    .container {
-      width: min(1320px, calc(100% - 9vw));
-      margin-inline: auto;
-    }
-
-    .eyebrow {
-      margin: 0;
-      font-size: .72rem;
-      font-weight: 700;
-      letter-spacing: .19em;
-      text-transform: uppercase;
-    }
-
-    .section-label {
-      color: var(--muted);
-    }
-
-    .display {
-      margin: 0;
-      font-size: clamp(3.2rem, 8vw, 8rem);
-      line-height: .99;
-      letter-spacing: -.075em;
-      font-weight: 600;
-    }
-
-    .serif {
-      font-family: Georgia, "Times New Roman", serif;
-      font-weight: 400;
-      font-style: italic;
-      letter-spacing: -.075em;
-    }
-
-    .text-link {
-      display: inline-flex;
-      align-items: center;
-      gap: .7em;
-      font-weight: 600;
-      text-decoration: none;
-      border-bottom: 1px solid currentColor;
-      padding-bottom: .2em;
-    }
-
-    .text-link span {
-      transition: transform .25s ease;
-    }
-
-    .text-link:hover span {
-      transform: translateX(5px);
-    }
-
-    a:focus-visible,
-    button:focus-visible {
-      outline: 2px solid var(--ink);
-      outline-offset: 5px;
-    }
-
-    .site-header {
-      position: fixed;
-      inset: 0 0 auto;
-      height: 68px;
-      z-index: 20;
-      background: var(--night);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .header-inner {
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      text-decoration: none;
-    }
-
-    .brand-mark {
-      display: block;
-      width: 46px;
-      height: 46px;
-    }
-
-    .site-nav {
-      display: flex;
-      align-items: center;
-      gap: clamp(18px, 3vw, 40px);
-    }
-
-    .site-nav a {
-      text-decoration: none;
-      color: var(--muted);
-      font-size: .82rem;
-      font-weight: 600;
-      transition: color .2s;
-    }
-
-    .site-nav a:hover,
-    .site-nav a:focus-visible {
-      color: var(--ink);
-    }
-
-    .nav-toggle {
-      display: none;
-      border: 0;
-      background: none;
-      color: var(--ink);
-      padding: 9px;
-      cursor: pointer;
-    }
-
-    .nav-toggle span {
-      display: block;
-      width: 22px;
-      height: 2px;
-      margin: 5px 0;
-      background: currentColor;
-      transition: transform .2s;
-    }
-
-    /* Hero v2: one pinned scene in four acts (noise, words, scores, evidence).
-       Particles are drawn with WebGL (2D canvas fallback); axes, bins and labels sit on a 2D overlay. */
-    .hero {
-      height: 400svh;
-      position: relative;
-      background: var(--night);
-      color: var(--ink);
-      scroll-margin-top: 0;
-    }
-
-    .hero-stage {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      min-height: 540px;
-      overflow: hidden;
-      isolation: isolate;
-      background: radial-gradient(circle at 74% 50%, rgba(196, 195, 185, .065), transparent 46%), var(--night);
-    }
-
-    .hero-gl,
-    .hero-ui {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      pointer-events: none;
-    }
-
-    .hero-gl {
-      z-index: 0;
-    }
-
-    .hero-veil {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: linear-gradient(90deg, rgba(9, 10, 11, .9) 0%, rgba(9, 10, 11, .5) 34%, rgba(9, 10, 11, 0) 54%);
-    }
-
-    .hero-ui {
-      z-index: 2;
-    }
-
-    .hero-copy {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .hero-copy .container {
-      position: relative;
-      height: 100%;
-    }
-
-    .act {
-      position: absolute;
-      left: 0;
-      top: 50%;
-      translate: 0 -50%;
-      width: min(600px, 43vw);
-      opacity: 0;
-      visibility: hidden;
-      will-change: transform, opacity;
-    }
-
-    .act-0 {
-      width: min(980px, 70vw);
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .act .eyebrow {
-      margin-bottom: 26px;
-      color: var(--muted);
-    }
-
-    .act-0 .eyebrow {
-      color: var(--ink);
-    }
-
-    .act-0 h1 {
-      font-size: clamp(4rem, 9.4vw, 9.6rem);
-      line-height: .92;
-      max-width: 9ch;
-    }
-
-    .act:not(.act-0) .display {
-      font-size: clamp(2.5rem, 4.8vw, 5.2rem);
-      line-height: 1.02;
-    }
-
-    .act .lead {
-      max-width: 460px;
-      margin: 26px 0 0;
-      color: var(--muted);
-      font-size: clamp(1rem, 1.35vw, 1.2rem);
-    }
-
-    .hero .serif {
-      color: var(--blue-light);
-    }
-
-    .hero .serif.sig {
-      color: var(--signal);
-    }
-
-    .cite {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 6px 12px;
-      margin-top: 30px;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: .8rem;
-      text-decoration: none;
-      pointer-events: auto;
-    }
-
-    .cite b {
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    .cite:hover b {
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-
-    .hero-foot {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 30px;
-      z-index: 4;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-      pointer-events: none;
-    }
-
-    .hero-steps {
-      display: flex;
-      gap: 24px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .hero-steps li {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: rgba(162, 164, 168, .5);
-      font-size: .68rem;
-      font-weight: 700;
-      letter-spacing: .17em;
-      text-transform: uppercase;
-      transition: color .4s;
-    }
-
-    .hero-steps li::before {
-      content: "";
-      width: 16px;
-      height: 1px;
-      background: currentColor;
-      transition: width .4s;
-    }
-
-    .hero-steps li.on {
-      color: var(--ink);
-    }
-
-    .hero-steps li.on::before {
-      width: 34px;
-    }
-
-    .hero-hint {
-      color: var(--muted);
-      font-size: .68rem;
-      font-weight: 700;
-      letter-spacing: .15em;
-      text-transform: uppercase;
-    }
-
-    .hero-tip {
-      position: absolute;
-      left: 0;
-      top: 0;
-      z-index: 6;
-      width: 272px;
-      padding: 14px 16px 13px;
-      background: rgba(17, 18, 20, .94);
-      border: 1px solid rgba(242, 241, 237, .2);
-      border-radius: 4px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
-      opacity: 0;
-      transition: opacity .18s;
-      pointer-events: none;
-    }
-
-    .hero-tip.on {
-      opacity: 1;
-    }
-
-    .tip-film {
-      margin: 0 0 8px;
-      color: var(--muted);
-      font-size: .64rem;
-      font-weight: 700;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-    }
-
-    .tip-text {
-      margin: 0 0 14px;
-      color: var(--ink);
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.02rem;
-      font-style: italic;
-      line-height: 1.35;
-    }
-
-    .tip-row {
-      display: grid;
-      grid-template-columns: max-content 1fr 46px;
-      white-space: nowrap;
-      align-items: center;
-      gap: 10px;
-      color: var(--muted);
-      font-size: .62rem;
-      font-weight: 700;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-    }
-
-    .tip-row+.tip-row {
-      margin-top: 7px;
-    }
-
-    .tip-row em {
-      color: var(--ink);
-      font-style: normal;
-      font-variant-numeric: tabular-nums;
-      text-align: right;
-    }
-
-    .tip-bar {
-      position: relative;
-      height: 3px;
-      background: rgba(242, 241, 237, .13);
-      border-radius: 2px;
-    }
-
-    .tip-bar::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: -3px;
-      bottom: -3px;
-      width: 1px;
-      background: rgba(242, 241, 237, .4);
-    }
-
-    .tip-bar b {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      background: var(--ink);
-      border-radius: 2px;
-    }
-
-    .tip-tag {
-      margin: 12px 0 0;
-      color: rgba(162, 164, 168, .6);
-      font-size: .58rem;
-      font-weight: 700;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-    }
-
-    .hero-progress-line {
-      position: absolute;
-      inset: auto 0 0;
-      z-index: 4;
-      height: 2px;
-      background: var(--blue-light);
-      transform: scaleX(0);
-      transform-origin: left;
-    }
-
-    @media (max-width: 680px) {
-      .hero {
-        height: 340svh;
-      }
-
-      .hero-stage {
-        min-height: 520px;
-      }
-
-      .hero-veil {
-        background: linear-gradient(180deg, rgba(9, 10, 11, 0) 0%, rgba(9, 10, 11, 0) 46%, rgba(9, 10, 11, .84) 57%, rgba(9, 10, 11, .95) 100%);
-      }
-
-      .act {
-        top: 52%;
-        translate: 0 0;
-        width: 100%;
-      }
-
-      .act-0 {
-        top: 43%;
-      }
-
-      .act-0 h1 {
-        font-size: clamp(3.3rem, 15vw, 5.2rem);
-      }
-
-      .act:not(.act-0) .display {
-        font-size: clamp(2rem, 9.4vw, 2.9rem);
-      }
-
-      .act .eyebrow {
-        margin-bottom: 16px;
-      }
-
-      .act .lead {
-        margin-top: 16px;
-        font-size: 1rem;
-      }
-
-      .cite {
-        margin-top: 20px;
-      }
-
-      .hero-foot {
-        bottom: 22px;
-      }
-
-      .hero-steps {
-        gap: 14px;
-      }
-
-      .hero-steps li::before,
-      .hero-hint {
-        display: none;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .hero {
-        height: 100svh;
-      }
-
-      .hero-steps,
-      .hero-progress-line {
-        display: none;
-      }
-    }
-
-    .about {
-      padding: clamp(88px, 8vw, 132px) 0;
-      background: var(--paper);
-      border-top: 1px solid var(--line);
-    }
-
-    .about-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(320px, .9fr);
-      align-items: center;
-      gap: clamp(48px, 6vw, 100px);
-    }
-
-    .about-layout h2 {
-      margin-top: 24px;
-      font-size: clamp(3.6rem, 5.8vw, 6.4rem);
-      white-space: nowrap;
-    }
-
-    .about-layout h2 .serif {
-      color: var(--blue-light);
-    }
-
-    .about-copy {
-      max-width: 520px;
-    }
-
-    .about-lede {
-      margin: 0 0 20px;
-      font-size: clamp(1.4rem, 1.9vw, 2rem);
-      letter-spacing: -.04em;
-      line-height: 1.25;
-    }
-
-    .about-copy>p:not(.about-lede) {
-      max-width: 44ch;
-      margin: 0;
-      color: var(--muted);
-      font-size: clamp(1rem, 1.3vw, 1.15rem);
-    }
-
-    .education {
-      list-style: none;
-      padding: 0;
-      margin: 36px 0 0;
-      border-top: 1px solid var(--line);
-    }
-
-    .education li {
-      display: grid;
-      grid-template-columns: 68px 1fr;
-      gap: 14px;
-      padding: 13px 0;
-      border-bottom: 1px solid var(--line);
-      font-size: .88rem;
-    }
-
-    .education small {
-      color: var(--muted);
-      font-size: .67rem;
-      font-weight: 700;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      padding-top: 3px;
-    }
-
-    /* Research is a natural scroll with a pinned visual on wide screens. */
-    .research {
-      background: var(--night);
-      color: var(--ink);
-      padding: clamp(110px, 12vw, 170px) 0 70px;
-      overflow: clip;
-      border-top: 1px solid var(--line);
-    }
-
-    .research-heading {
-      max-width: 1000px;
-    }
-
-    .research-heading .eyebrow {
-      color: var(--blue-light);
-    }
-
-    .research-heading h2 {
-      margin-top: 30px;
-    }
-
-    .research-heading h2 .serif {
-      color: var(--blue-light);
-    }
-
-    .research-heading>p:last-child {
-      max-width: 610px;
-      margin: 30px 0 70px;
-      color: var(--muted);
-      font-size: clamp(1.05rem, 1.55vw, 1.25rem);
-    }
-
-    .research-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
-      gap: clamp(60px, 9vw, 150px);
-    }
-
-    .research-visual {
-      position: sticky;
-      top: calc(50svh - 220px);
-      height: 440px;
-      border: 1px solid var(--line);
-      border-radius: 3px;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 48%, #242527, #151618 43%, #101113 75%);
-    }
-
-    .research-visual::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(circle, rgba(235, 235, 230, .26) 1px, transparent 1.5px);
-      background-size: 21px 21px;
-      opacity: .38;
-      mask-image: radial-gradient(ellipse, black 10%, transparent 73%);
-      -webkit-mask-image: radial-gradient(ellipse, black 10%, transparent 73%);
-    }
-
-    .research-visual::after {
-      content: "";
-      position: absolute;
-      width: 74%;
-      aspect-ratio: 1;
-      left: 13%;
-      top: 50%;
-      translate: 0 -50%;
-      border: 1px solid rgba(235, 235, 230, .19);
-      border-radius: 50%;
-      box-shadow: 0 0 0 48px rgba(235, 235, 230, .025), 0 0 0 96px rgba(235, 235, 230, .016);
-      transition: transform .8s cubic-bezier(.2, .7, .2, 1), border-radius .8s;
-    }
-
-    .research-visual[data-current="1"]::after {
-      transform: scale(.8) rotate(45deg);
-      border-radius: 24%;
-    }
-
-    .research-visual[data-current="2"]::after {
-      transform: scale(.72) rotate(60deg);
-      border-radius: 5%;
-    }
-
-    .signal-core {
-      position: absolute;
-      z-index: 1;
-      left: 50%;
-      top: 50%;
-      width: 104px;
-      aspect-ratio: 1;
-      translate: -50% -50%;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: radial-gradient(circle at 38% 30%, #f1f1ec, #b7b8b4 42%, #6e7173 90%);
-      color: var(--night);
-      box-shadow: 0 0 95px rgba(225, 225, 220, .2);
-      font-size: .66rem;
-      font-weight: 800;
-      letter-spacing: .13em;
-      transition: transform .7s, box-shadow .7s;
-    }
-
-    .research-visual[data-current="1"] .signal-core {
-      transform: scale(1.13);
-    }
-
-    .research-visual[data-current="2"] .signal-core {
-      transform: scale(1.24);
-      box-shadow: 0 0 125px rgba(225, 225, 220, .3);
-    }
-
-    .signal-tag {
-      position: absolute;
-      z-index: 1;
-      border: 1px solid var(--line);
-      border-radius: 100px;
-      padding: 8px 13px;
-      background: rgba(9, 10, 11, .7);
-      color: var(--muted);
-      font-size: .66rem;
-      font-weight: 700;
-      letter-spacing: .15em;
-      transition: color .4s, border-color .4s, transform .6s;
-    }
-
-    .signal-tag:nth-of-type(1) {
-      left: 12%;
-      top: 24%;
-    }
-
-    .signal-tag:nth-of-type(2) {
-      right: 11%;
-      top: 36%;
-    }
-
-    .signal-tag:nth-of-type(3) {
-      left: 19%;
-      bottom: 20%;
-    }
-
-    .research-visual[data-current="0"] .signal-tag:nth-of-type(1),
-    .research-visual[data-current="1"] .signal-tag:nth-of-type(2),
-    .research-visual[data-current="2"] .signal-tag:nth-of-type(3) {
-      color: white;
-      border-color: var(--blue-light);
-      transform: scale(1.1);
-    }
-
-    .visual-foot {
-      position: absolute;
-      bottom: 20px;
-      right: 22px;
-      color: var(--muted);
-      font-size: .65rem;
-      font-weight: 700;
-      letter-spacing: .15em;
-    }
-
-    .research-steps {
-      padding-bottom: 10vh;
-    }
-
-    .research-step {
-      min-height: 62svh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      border-top: 1px solid var(--line);
-      opacity: .38;
-      transition: opacity .7s ease;
-    }
-
-    .research-step.is-active {
-      opacity: 1;
-    }
-
-    .research-step .eyebrow {
-      color: var(--blue-light);
-    }
-
-    .research-step h3 {
-      margin: 22px 0 19px;
-      font-size: clamp(2.5rem, 4.2vw, 4.9rem);
-      letter-spacing: -.065em;
-      line-height: 1.04;
-      font-weight: 600;
-    }
-
-    .research-step p:last-child {
-      max-width: 52ch;
-      margin: 0;
-      font-size: clamp(1rem, 1.3vw, 1.16rem);
-      color: var(--muted);
-    }
-
-    html.js .research-step h3,
-    html.js .research-step p:last-child {
-      transform: translateY(26px);
-      opacity: 0;
-      transition: transform .8s cubic-bezier(.2, .7, .2, 1), opacity .8s ease;
-    }
-
-    html.js .research-step.is-active h3,
-    html.js .research-step.is-active p:last-child {
-      transform: none;
-      opacity: 1;
-    }
-
-    html.js .research-step.is-active p:last-child {
-      transition-delay: .14s;
-    }
-
-    .publications {
-      padding: clamp(110px, 13vw, 190px) 0;
-      background: var(--paper);
-      border-top: 1px solid var(--line);
-    }
-
-    .pub-intro {
-      margin-bottom: clamp(55px, 8vw, 90px);
-    }
-
-    .pub-intro h2 {
-      margin-top: 26px;
-    }
-
-    .pub-intro h2 .serif {
-      color: var(--blue-light);
-    }
-
-    .paper-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      counter-reset: paper;
-      border-top: 1px solid var(--line);
-    }
-
-    .paper-list li {
-      counter-increment: paper;
-      display: grid;
-      grid-template-columns: 70px minmax(0, 1fr) 110px;
-      gap: 20px;
-      align-items: start;
-      padding: 32px 0 36px;
-      border-bottom: 1px solid var(--line);
-      transition: padding .3s, background .3s;
-    }
-
-    .paper-list li:hover {
-      padding-inline: 16px;
-      background: rgba(255, 255, 255, .035);
-    }
-
-    .paper-list li::before {
-      content: counter(paper, decimal-leading-zero);
-      color: var(--muted);
-      font-size: .76rem;
-      font-weight: 750;
-      letter-spacing: .1em;
-      padding-top: 7px;
-    }
-
-    .paper-list h3 {
-      margin: 0;
-      max-width: 900px;
-      font-size: clamp(1.25rem, 2vw, 1.85rem);
-      line-height: 1.3;
-      letter-spacing: -.035em;
-      font-weight: 600;
-    }
-
-    .paper-journal {
-      margin: 13px 0 0;
-      font-size: .9rem;
-      color: var(--muted);
-    }
-
-    .paper-year {
-      padding-top: 6px;
-      text-align: right;
-      color: var(--muted);
-      font-size: .78rem;
-      font-weight: 700;
-      letter-spacing: .1em;
-    }
-
-    .all-work {
-      margin-top: 45px;
-      font-size: .9rem;
-    }
-
-    .contact {
-      min-height: 70svh;
-      display: flex;
-      align-items: center;
-      padding: 110px 0;
-      background: radial-gradient(circle at 92% 6%, #1c1d1f 0, transparent 38%), var(--night);
-      color: var(--ink);
-      border-top: 1px solid var(--line);
-    }
-
-    .contact .eyebrow {
-      color: var(--blue-light);
-    }
-
-    .contact h2 {
-      max-width: 1050px;
-      margin: 28px 0 50px;
-    }
-
-    .contact h2 .serif {
-      color: var(--blue-light);
-    }
-
-    .contact-email {
-      display: inline-block;
-      max-width: 100%;
-      font-size: clamp(1.45rem, 3.7vw, 3.8rem);
-      line-height: 1.15;
-      font-weight: 550;
-      letter-spacing: -.055em;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 9px;
-      overflow-wrap: anywhere;
-    }
-
-    .contact-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 28px;
-      margin-top: 50px;
-    }
-
-    .contact-links a {
-      color: var(--muted);
-      font-size: .88rem;
-      text-decoration: none;
-      border-bottom: 1px solid var(--muted);
-      padding-bottom: 5px;
-    }
-
-    .contact-links a:hover {
-      color: white;
-      border-color: white;
-    }
-
-    footer {
-      padding: 28px 0;
-      background: var(--night);
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: .75rem;
-    }
-
-    footer .container {
-      display: flex;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-
-    html.js .reveal {
-      opacity: 0;
-      transform: translateY(52px);
-      transition: opacity 1s ease, transform 1s cubic-bezier(.18, .75, .22, 1);
-    }
-
-    html.js .reveal.is-visible {
-      opacity: 1;
-      transform: none;
-    }
-
-    html.js .about-copy {
-      transition-delay: .13s;
-    }
-
-    @media (max-width: 900px) {
-      .about-layout {
-        grid-template-columns: 1fr;
-        gap: 42px;
-      }
-
-      .about-layout h2 {
-        white-space: normal;
-      }
-
-      .research-grid {
-        grid-template-columns: 1fr;
-        gap: 40px;
-      }
-
-      .research-visual {
-        position: relative;
-        top: auto;
-        width: 100%;
-        height: 350px;
-      }
-
-      .research-steps {
-        padding-bottom: 0;
-      }
-
-      .research-step {
-        min-height: auto;
-        padding: 54px 0;
-        opacity: 1;
-      }
-
-      html.js .research-step h3,
-      html.js .research-step p:last-child {
-        transform: none;
-        opacity: 1;
-      }
-
-      .research-heading>p:last-child {
-        margin-bottom: 55px;
-      }
-    }
-
-    @media (max-width: 680px) {
-      .container {
-        width: calc(100% - 40px);
-      }
-
-      .site-header {
-        height: 62px;
-      }
-
-      .nav-toggle {
-        display: block;
-      }
-
-      .site-nav {
-        display: none;
-        position: absolute;
-        top: 62px;
-        left: 0;
-        right: 0;
-        padding: 25px 20px 35px;
-        background: var(--paper);
-        border-bottom: 1px solid var(--line);
-        box-shadow: 0 20px 30px rgba(0, 0, 0, .45);
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-      }
-
-      .site-nav.is-open {
-        display: flex;
-      }
-
-      .site-nav a {
-        display: block;
-        padding: 13px 0;
-        font-size: 1.1rem;
-      }
-
-      .menu-open .nav-toggle span:first-child {
-        transform: translateY(7px) rotate(45deg);
-      }
-
-      .menu-open .nav-toggle span:last-child {
-        transform: translateY(-7px) rotate(-45deg);
-      }
-
-      .menu-open .nav-toggle span:nth-child(2) {
-        opacity: 0;
-      }
-
-      .about {
-        padding: 78px 0;
-      }
-
-      .about-layout {
-        gap: 32px;
-      }
-
-      .about-layout h2 {
-        margin-top: 16px;
-        font-size: clamp(3.6rem, 14vw, 5rem);
-      }
-
-      .education {
-        margin-top: 28px;
-      }
-
-      .research {
-        padding: 100px 0 65px;
-      }
-
-      .research-heading h2 {
-        margin-top: 20px;
-      }
-
-      .research-visual {
-        height: 290px;
-      }
-
-      .signal-core {
-        width: 84px;
-      }
-
-      .signal-tag {
-        font-size: .55rem;
-      }
-
-      .research-step {
-        padding: 44px 0;
-      }
-
-      .publications {
-        padding: 100px 0;
-      }
-
-      .pub-intro {
-        margin-bottom: 45px;
-      }
-
-      .paper-list li {
-        grid-template-columns: 35px 1fr;
-        gap: 10px;
-        padding: 25px 0;
-      }
-
-      .paper-year {
-        grid-column: 2;
-        grid-row: 2;
-        text-align: left;
-        padding: 4px 0 0;
-      }
-
-      .paper-journal {
-        font-size: .82rem;
-      }
-
-      .contact {
-        min-height: 65svh;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
-      }
-
-      *,
-      *::before,
-      *::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-      }
-
-      html.js .reveal {
-        opacity: 1;
-        transform: none;
-      }
-
-      html.js .research-step h3,
-      html.js .research-step p:last-child {
-        opacity: 1;
-        transform: none;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+  <script defer src="hero.js"></script>
+  <script defer src="closing-mark.js"></script>
 </head>
-
 <body>
+  <a class="skip" href="#research">Skip to research</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="Wenlan Xie, back to top"><img class="brand-mark"
-          src="images/wenlan-mark.svg" alt="" width="46" height="46"></a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"
-        aria-label="Open navigation"><span></span><span></span><span></span></button>
-      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-        <a href="#about">About</a><a href="#research">Research</a><a href="#pubs">Publications</a><a
-          href="#contact">Contact</a>
+      <a class="brand" href="#top" aria-label="Wenlan Xie, back to top">
+        <svg viewBox="0 0 64 64" width="42" height="42" aria-hidden="true">
+          <path d="M8 17 19 48 32 23 45 48 56 17" fill="none" stroke="currentColor" stroke-width="3.5"/>
+          <circle cx="32" cy="12" r="3.2" fill="#ff5b30"/>
+        </svg>
+        Wenlan Xie
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation"><span></span><span></span></button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <a href="#about">About</a><a href="#research">Research</a><a href="#pubs">Publications</a><a href="#contact">Contact</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- Hero v2 (preview). The particle story uses ILLUSTRATIVE data and reviews; see DATA in the script before publishing. -->
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero-stage">
         <canvas class="hero-gl" id="hero-gl" aria-hidden="true"></canvas>
-        <div class="hero-veil" aria-hidden="true"></div>
         <canvas class="hero-ui" id="hero-ui" aria-hidden="true"></canvas>
         <div class="hero-copy">
           <div class="container">
             <div class="act act-0">
-              <p class="eyebrow">Wenlan (Tony) Xie</p>
-              <h1 class="display" id="hero-title">Finding <span class="serif sig">signal</span> in the noise.</h1>
-              <p class="lead">Research on what customers say and do.</p>
+              <p class="eyebrow">Economics <span class="sep">/</span> University of Chicago</p>
+              <h1 id="hero-title"><span>Finding</span> <span><em>signal</em> in the</span> <span>noise.</span></h1>
+              <p class="lead">I look for clues to customer behavior in the unstructured text of online reviews.</p>
+              <a class="explore" href="#research"><span aria-hidden="true">↓</span> Explore research</a>
             </div>
             <div class="act act-1">
-              <p class="eyebrow">01 / Words</p>
-              <p class="display">The most important signals arrive as <span class="serif">words.</span></p>
-              <p class="lead">One review is an opinion. Thousands of them start to look like a forecast.</p>
+              <p class="eyebrow">01 <span class="sep">/</span> Unstructured text</p>
+              <p class="display">One review.<br>Two <em>stories.</em></p>
+              <p class="lead">A diner can love the food and still have no plans to return. A star rating can hide that distinction.</p>
             </div>
             <div class="act act-2">
-              <p class="eyebrow">02 / Measurement</p>
-              <p class="display">A language model reads <span class="serif">every one.</span></p>
-              <p class="lead">Each review becomes a sentiment score, measured the same way at any scale.</p>
+              <p class="eyebrow">02 <span class="sep">/</span> Review analysis</p>
+              <p class="display">Different words.<br>One <em>pattern.</em></p>
+              <p class="lead">“Once was enough” and “I’ll go elsewhere” share no words. Both hint at the same decision.</p>
             </div>
             <div class="act act-3">
-              <p class="eyebrow">03 / Evidence</p>
-              <p class="display">From words to <span class="serif sig">evidence.</span></p>
-              <p class="lead">Then the real test: does that sentiment show up in returns?</p>
-              <a class="cite" href="#pubs"><span>Read the paper</span><b>Reading Between the Reels</b><span>IJFE 2026</span></a>
+              <p class="eyebrow">03 <span class="sep">/</span> Customer retention</p>
+              <p class="display">Will they<br><em>come back?</em></p>
+              <p class="lead">Two customers give the same rating. Can their words help predict which one actually returns?</p>
+              <a class="text-link" href="#interests">My research questions <span>↓</span></a>
             </div>
           </div>
         </div>
         <div class="hero-foot container">
-          <ol class="hero-steps">
-            <li class="on">Noise</li>
-            <li>Words</li>
-            <li>Scores</li>
-            <li>Evidence</li>
+          <ol class="hero-steps" aria-label="From noise to signal">
+            <li class="on"><button type="button" aria-current="step">Noise</button></li>
+            <li><button type="button">Words</button></li>
+            <li><button type="button">Patterns</button></li>
+            <li><button type="button">Signal</button></li>
           </ol>
-          <span class="hero-hint">Hover any dot to read its review</span>
+          <span class="hero-hint"></span>
         </div>
         <div class="hero-tip" aria-hidden="true">
           <p class="tip-film"></p>
           <p class="tip-text"></p>
-          <div class="tip-row"><span>LLM sentiment</span><span class="tip-bar"><b></b></span><em class="tip-score"></em></div>
-          <p class="tip-tag">Illustrative review</p>
         </div>
         <span class="hero-progress-line" aria-hidden="true"></span>
       </div>
     </section>
 
-    <section class="about" id="about" aria-labelledby="about-title">
+    <section class="light section" id="about" aria-labelledby="about-title">
       <div class="container">
         <div class="about-layout">
           <div class="reveal">
-            <p class="eyebrow section-label">01 / About</p>
-            <h2 class="display" id="about-title">Wenlan <span class="serif">Xie.</span></h2>
+            <p class="eyebrow"><span>01</span> About</p>
+            <h2 id="about-title">Wenlan <em>Xie.</em></h2>
           </div>
-          <div class="about-copy reveal">
-            <p class="about-lede">Economics at the University of Chicago.</p>
-            <p>I study how language shapes disclosure, investor attention, and financial markets.</p>
-            <ul class="education" aria-label="Education">
-              <li><small>Now</small><span>University of Chicago · Economics</span></li>
-              <li><small>M.Com</small><span>University of Sydney · Data Analytics</span></li>
-              <li><small>B.Com</small><span>University of Canterbury</span></li>
-            </ul>
+          <div class="bio reveal">
+            <p class="standfirst">I study economics at the University of Chicago.</p>
+            <p>I’m interested in what online reviews reveal about customer retention. I use language models and econometrics to study how people describe their experiences and what they do next.</p>
+            <p>My published work explores investor attention and corporate disclosure.</p>
+            <dl class="education">
+              <div><dt>Economics</dt><dd>University of Chicago</dd></div>
+              <div><dt>M.Com</dt><dd>University of Sydney <span>Data Analytics</span></dd></div>
+              <div><dt>B.Com</dt><dd>University of Canterbury</dd></div>
+            </dl>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="research" id="research" aria-labelledby="research-title">
-      <div class="container">
-        <div class="research-heading reveal">
-          <p class="eyebrow">02 / Research</p>
-          <h2 class="display" id="research-title">Language into <span class="serif">evidence.</span></h2>
-          <p>Studying how information shapes decisions.</p>
-        </div>
-        <div class="research-grid">
-          <div class="research-visual" data-current="0" aria-hidden="true">
-            <div class="signal-core">SIGNAL</div>
-            <span class="signal-tag">LANGUAGE</span>
-            <span class="signal-tag">METHOD</span>
-            <span class="signal-tag">MARKETS</span>
-            <span class="visual-foot">TEXT → DATA → INSIGHT</span>
-          </div>
-          <div class="research-steps">
-            <article class="research-step is-active" data-step="0">
-              <p class="eyebrow">01 / Language</p>
-              <h3>Make text measurable.</h3>
-              <p>Language models turn disclosure and sentiment into data.</p>
-            </article>
-            <article class="research-step" data-step="1">
-              <p class="eyebrow">02 / Method</p>
-              <h3>Separate signal from noise.</h3>
-              <p>Econometrics and simulation test what the patterns mean.</p>
-            </article>
-            <article class="research-step" data-step="2">
-              <p class="eyebrow">03 / Markets</p>
-              <h3>Understand decisions.</h3>
-              <p>Corporate disclosure, investor attention, and financial outcomes.</p>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="publications" id="pubs" aria-labelledby="pubs-title">
-      <div class="container">
-        <div class="pub-intro reveal">
+        <div class="questions reveal" id="interests">
           <div>
-            <p class="eyebrow section-label">03 / Publications</p>
-            <h2 class="display" id="pubs-title">Selected <span class="serif">work.</span></h2>
+            <p class="eyebrow">Current interests</p>
+            <h3>Questions I’m <em>asking.</em></h3>
+          </div>
+          <div class="topics">
+            <details open name="interests">
+              <summary>Online review analysis</summary>
+              <p>Two guests give the same hotel four stars. One praises the staff, the other the location. What does each review tell us that the rating leaves out?</p>
+            </details>
+            <details name="interests">
+              <summary>Customer retention</summary>
+              <p>Which phrases in a first-time customer’s review help predict a second purchase? I’m interested in how a firm’s response to a complaint changes the chances of a return visit.</p>
+            </details>
+            <details name="interests">
+              <summary>Language models &amp; sentiment</summary>
+              <p>How well do language models read sarcasm or mixed feelings? I want to know when human readers and models disagree, and how those disagreements change our estimates.</p>
+            </details>
+            <details name="interests">
+              <summary>Attention &amp; financial markets</summary>
+              <p>When a film captures the public’s attention, do investors respond differently to financial news? What can trading volume tell us about this shift?</p>
+            </details>
           </div>
         </div>
-        <ol class="paper-list">
+      </div>
+    </section>
+
+    <section id="research" aria-labelledby="research-title">
+      <h2 id="research-title" class="sr-only">Research</h2>
+        <article class="study" aria-labelledby="reels-title">
+          <div class="sequence">
+            <div class="scene">
+              <div class="still">
+                <img src="images/cinema-after-hours.webp" width="1120" height="1400" alt="">
+                <div class="stat"><strong>247,850</strong><span class="micro">Film reviews · 2000–2024</span></div>
+              </div>
+              <div class="scene-intro">
+                <p class="eyebrow">Research 01 / 02</p>
+                <h3 id="reels-title">Reading Between<br><em>the Reels</em></h3>
+                <p>What do moviegoers have to do with the stock market?</p>
+              </div>
+              <button class="scene-next" type="button">Explore study <span aria-hidden="true">↓</span></button>
+              <div class="study-copy">
+                <p class="eyebrow"><span>01</span> Investor attention</p>
+                <h4>When attention <em>shifts.</em></h4>
+                <p>We used nearly 248,000 film reviews to measure daily sentiment and compared it with market returns.</p>
+                <p>More positive reviews were associated with lower market excess returns for two to three days. The relationship was stronger in bear markets.</p>
+                <div class="links">
+                  <a class="text-link" href="https://doi.org/10.1002/ijfe.70129">Read paper <span>↗</span></a>
+                  <a class="text-link" href="https://github.com/WLXie-Tony/Movie_Review_Analysis">Data &amp; code <span>↗</span></a>
+                </div>
+              </div>
+              <div class="scene-track" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="experiment container" id="scores">
+            <div class="experiment-copy">
+              <p class="eyebrow">Figure 01 <span class="sep">/</span> Replication sample</p>
+              <h4>How did each film <em>score?</em></h4>
+              <p>Explore 1,200 IMDb reviews across 13 films. Each score describes the tone of the review, from 1 (negative) to 10 (positive). Select a film to see how the scores vary.</p>
+              <a class="text-link" href="https://github.com/WLXie-Tony/Movie_Review_Analysis/blob/08eba91ad3511d03541c79153bfa994efc37590b/notebooks/01_sentiment_pipeline.ipynb">Scoring notebook <span>↗</span></a>
+            </div>
+            <figure class="chart" aria-label="Review sentiment distribution by film">
+              <div class="toolbar">
+                <label for="review-film" class="micro">Film</label>
+                <select id="review-film"><option value="">All 13 films</option></select>
+              </div>
+              <div class="axis-label micro">Number of reviews</div>
+              <ol id="score-bars" aria-label="Number of reviews for each sentiment score"></ol>
+              <div class="axis-label micro">Sentiment score</div>
+              <figcaption>
+                <span id="review-summary" aria-live="polite"></span>
+                <a href="https://github.com/WLXie-Tony/Movie_Review_Analysis/blob/08eba91ad3511d03541c79153bfa994efc37590b/data/processed/movie_reviews_analysis_0_1200.xlsx">Source data ↗</a>
+              </figcaption>
+              <noscript>In this sample, 9 was the most common sentiment score, with 310 reviews.</noscript>
+            </figure>
+          </div>
+        </article>
+
+        <article class="study" aria-labelledby="policy-title">
+          <div class="sequence reverse">
+            <div class="scene">
+              <div class="still">
+                <img src="images/green-engraving.webp" width="1110" height="740" loading="lazy" alt="">
+                <div class="stat"><strong>June <em>2018</em></strong><span class="micro">Green collateral expansion</span></div>
+              </div>
+              <div class="scene-intro">
+                <p class="eyebrow">Research 02 / 02</p>
+                <h3 id="policy-title">Green credit<br><em>and disclosure</em></h3>
+                <p>Can central bank policy change what firms tell the public about their environmental impact?</p>
+              </div>
+              <button class="scene-next" type="button">Explore study <span aria-hidden="true">↓</span></button>
+              <div class="study-copy">
+                <p class="eyebrow"><span>02</span> Environmental finance</p>
+                <h4>What firms <em>reveal.</em></h4>
+                <p>In 2018, China’s central bank expanded the assets banks could pledge as collateral. We followed listed firms across this change.</p>
+                <p>Firms with potential green credit projects subsequently disclosed more environmental information relative to other listed firms.</p>
+                <a class="text-link" href="https://doi.org/10.1080/01559982.2026.2707445">Read paper <span>↗</span></a>
+              </div>
+              <div class="scene-track" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="experiment container">
+            <div class="experiment-copy">
+              <p class="eyebrow">Figure 02 <span class="sep">/</span> Research design</p>
+              <h4>What changed in <em>2018?</em></h4>
+              <p>We used a difference-in-differences design to compare changes in disclosure across two groups of firms before and after the policy.</p>
+            </div>
+            <figure class="policy" aria-label="Policy timeline, 2015 to 2020">
+              <div class="years" aria-hidden="true"><span>2015</span><span>2016</span><span>2017</span><span class="active">2018</span><span>2019</span><span>2020</span></div>
+              <div class="time-buttons" aria-label="Study period" role="group">
+                <button type="button" aria-pressed="false">Before</button>
+                <button type="button" aria-pressed="true">June 2018</button>
+                <button type="button" aria-pressed="false">After</button>
+              </div>
+              <figcaption aria-live="polite">
+                <p hidden>We tracked firms listed in Shanghai and Shenzhen from 2015, using the earlier years to compare disclosure trends before the expansion.</p>
+                <p>China’s central bank began accepting eligible green loans and green financial bonds as collateral under its medium-term lending facility.</p>
+                <p hidden>We followed disclosure through 2020. The increase was particularly pronounced among non-state-owned firms and firms that had previously disclosed less.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+    </section>
+
+    <section class="section" id="pubs" aria-labelledby="pubs-title">
+      <div class="container">
+        <p class="eyebrow reveal"><span>03</span> Publications</p>
+        <div class="publication-heading reveal">
+          <h2 id="pubs-title">Selected <em>work.</em></h2>
+          <a class="text-link" href="https://scholar.google.com/citations?user=c6KbPykAAAAJ">Full record on Google Scholar <span>↗</span></a>
+        </div>
+        <ol class="papers">
           <li class="reveal">
+            <div class="micro">2026</div>
             <div>
-              <h3>Integrating Monetary and Environmental Goals: Exploring the Impact of Green Monetary Policy on
-                Corporate Environmental Disclosure</h3>
-              <p class="paper-journal">Accounting Forum</p>
-            </div><span class="paper-year">2026</span>
+              <h3><a href="https://doi.org/10.1002/ijfe.70129">Reading Between the Reels: An AI-Driven Approach to Analysing Movie Review Sentiment and Market Returns</a></h3>
+              <p>Haowen Tian, <strong>Wenlan Tony Xie</strong>, Yanlei Zhang</p>
+              <p>International Journal of Finance &amp; Economics · 31(3), 3948–3980</p>
+              <div class="paper-actions">
+                <details>
+                  <summary>Summary</summary>
+                  <p>We constructed daily sentiment measures from approximately 247,850 movie reviews and validated the scores against human judgments. The negative association between sentiment and excess market returns lasted two to three days. Lower trading volume on more upbeat days is consistent with a shift in investor attention.</p>
+                </details>
+                <button type="button" data-copy="reels">Copy BibTeX</button>
+                <a href="https://github.com/WLXie-Tony/Movie_Review_Analysis">Data &amp; code ↗</a>
+              </div>
+            </div>
           </li>
           <li class="reveal">
+            <div class="micro">2026</div>
             <div>
-              <h3>Reading Between the Reels: AI-Powered Analysis on Movie Review Sentiment as a Predictor of Market
-                Returns</h3>
-              <p class="paper-journal">International Journal of Finance and Economics</p>
-            </div><span class="paper-year">2026</span>
+              <h3><a href="https://doi.org/10.1080/01559982.2026.2707445">Integrating Monetary and Environmental Goals: Exploring the Impact of Green Monetary Policy on Corporate Environmental Disclosure</a></h3>
+              <p>Haowen Tian, <strong>Wenlan Xie</strong>, Yanlei Zhang, Meng Zhao</p>
+              <p>Accounting Forum · Published online September 2026</p>
+              <div class="paper-actions">
+                <details>
+                  <summary>Summary</summary>
+                  <p>We examined the 2018 expansion of eligible collateral in China’s medium-term lending facility. Using listed firms from 2015 to 2020, we found that environmental disclosure increased more among firms with potential green credit projects. We also examined how financing and investment could explain the change.</p>
+                </details>
+                <button type="button" data-copy="green">Copy BibTeX</button>
+              </div>
+            </div>
           </li>
         </ol>
-        <a class="text-link all-work" href="https://scholar.google.com/citations?user=c6KbPykAAAAJ" target="_blank"
-          rel="noopener noreferrer">Full publication record <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
-    <section class="contact" id="contact" aria-labelledby="contact-title">
-      <div class="container reveal">
-        <p class="eyebrow">04 / Contact</p>
-        <h2 class="display" id="contact-title">Let's <span class="serif">connect.</span></h2>
-        <a class="contact-email" href="mailto:wenlanx@uchicago.edu">wenlanx@uchicago.edu</a>
-        <div class="contact-links"><a href="https://scholar.google.com/citations?user=c6KbPykAAAAJ" target="_blank"
-            rel="noopener noreferrer">Google Scholar ↗</a><a href="https://github.com/WLXie-Tony" target="_blank"
-            rel="noopener noreferrer">GitHub ↗</a></div>
+    <section id="contact" class="section" aria-labelledby="contact-title">
+      <div class="container contact-inner">
+        <div class="reveal">
+          <p class="eyebrow"><span>04</span> Contact</p>
+          <h2 id="contact-title">Let’s <em>connect.</em></h2>
+          <div class="email-row">
+            <a class="email" href="mailto:wenlanx@uchicago.edu">wenlanx@uchicago.edu</a>
+            <button type="button" data-copy="email" aria-label="Copy email address" title="Copy email address">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/>
+              </svg>
+            </button>
+          </div>
+          <div class="links">
+            <a href="https://scholar.google.com/citations?user=c6KbPykAAAAJ">Google Scholar ↗</a>
+            <a href="https://github.com/WLXie-Tony">GitHub ↗</a>
+            <a href="https://orcid.org/0009-0003-5073-5646">ORCID ↗</a>
+          </div>
+        </div>
+        <canvas id="closing-mark" aria-hidden="true"></canvas>
       </div>
     </section>
   </main>
-
   <footer>
-    <div class="container"><span>© 2026 Wenlan (Tony) Xie</span><span>Chicago, Illinois</span></div>
+    <div class="container"><span>© 2026 Wenlan (Tony) Xie</span><span>Chicago, Illinois</span><a href="#top">Back to top ↑</a></div>
   </footer>
-
-  <script>
-    (() => {
-      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-      if (!reducedMotion.matches) document.documentElement.classList.add('js');
-
-      /* ===== Hero: noise, words, scores, evidence =====
-         Motion runs on the GPU: particle targets are uploaded once, and each frame only sends a few numbers.
-         Every stretch of the pinned scroll moves something, so the scene never stalls and never jumps. */
-      {
-        const SMOOTH_WHEEL = true; // inertial mouse-wheel scrolling on desktop; set to false to keep the browser default
-
-        const hero = document.querySelector('.hero');
-        const stageEl = hero.querySelector('.hero-stage');
-        let glCanvas = document.getElementById('hero-gl');
-        const uiCanvas = document.getElementById('hero-ui');
-        const ui = uiCanvas.getContext('2d');
-        const acts = [...hero.querySelectorAll('.act')];
-        const stepItems = [...hero.querySelectorAll('.hero-steps li')];
-        const progressLine = hero.querySelector('.hero-progress-line');
-        const tip = hero.querySelector('.hero-tip');
-        const tipFilm = tip.querySelector('.tip-film');
-        const tipText = tip.querySelector('.tip-text');
-        const tipBar = tip.querySelector('.tip-bar b');
-        const tipScore = tip.querySelector('.tip-score');
-        const tipTag = tip.querySelector('.tip-tag');
-        const finePointer = matchMedia('(pointer: fine)').matches;
-        const reduced = reducedMotion.matches;
-        const wheelSmoothing = SMOOTH_WHEEL && finePointer && !reduced;
-        if (!finePointer) hero.querySelector('.hero-hint').textContent = 'Tap a dot to read its review';
-        const SIGNAL = '#ff5b30';
-        const INK = '#f2f1ed';
-        const MUTED = '#a2a4a8';
-        const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-
-        /* ILLUSTRATIVE DATA. Nothing here comes from the paper yet.
-           Before this goes live, replace makeData() with the paper's numbers (per-observation
-           sentiment and returns, or a random subsample), set the slope from your estimates,
-           and swap the synthetic snippets below for reviews you are allowed to quote. */
-        const DATA = {
-          quote: '“Messy, loud, and worth every cent of the ticket.”',
-          quoteScore: .81,
-          mix: [[.68, .34, .33], [.32, -.38, .36]], // sentiment: [weight, mean, sd] mixture
-          alpha: .02, beta: .15, noise: .62,         // return (%) = alpha + beta * sentiment + noise
-          bins: 20
-        };
-        const FILM_A = ['Quiet', 'Paper', 'Northern', 'Last', 'Electric', 'Silver', 'Borrowed', 'Velvet', 'Hollow', 'Midnight', 'Lucky', 'Glass', 'Second', 'Golden', 'Distant', 'Crooked'];
-        const FILM_B = ['Harbor', 'Moons', 'Summer', 'Kingdom', 'Season', 'Engine', 'Orchard', 'Frontier', 'Static', 'Avenue', 'Weather', 'Tides', 'Machine', 'Garden', 'Witness', 'Country'];
-        const POOLS = [
-          [['Two hours I will never get back.', 'A loud, hollow mess.', 'I checked my watch four times.', 'Nothing here works.', 'The script feels unfinished.'],
-            ['Skip it.', 'Even the music is forgettable.', 'The cast deserved better.', 'I wanted to leave by the second act.', 'Wait for streaming, then skip it there too.']],
-          [['It never quite comes together.', 'Pretty to look at, tiring to sit through.', 'The middle hour drags.', 'Too long by half.', 'A good idea buried under a weak script.'],
-            ['Not terrible, just flat.', 'Fans may forgive it. I could not.', 'One great scene does not save it.', 'I expected more from this director.', 'Mostly a shrug.']],
-          [['Uneven, but never boring.', 'Half of a great movie.', 'The leads carry a thin story.', 'Some of it lands, some of it does not.', 'Better than the trailer, worse than the book.'],
-            ['Worth a matinee.', 'Your mileage may vary.', 'I am still not sure how I feel.', 'Fine for a Friday night.', 'Solid, if forgettable.']],
-          [['A warm, clever surprise.', 'Funnier than it has any right to be.', 'The cast is having a great time.', 'Smart, quick, and well made.', 'It earns its ending.'],
-            ['Easy to recommend.', 'I would watch it again.', 'Bring a friend.', 'A very good night at the movies.', 'The kind of film that sticks around.']],
-          [['I did not expect to cry at a heist movie.', 'Gorgeous from the first frame.', 'The best thing I have seen this year.', 'Messy, loud, and worth every cent.', 'The last twenty minutes are pure cinema.'],
-            ['See it on the biggest screen you can.', 'An instant favorite.', 'I want to go back tomorrow.', 'Our whole row applauded.', 'Do not miss this one.']]
-        ];
-
-        /* Timeline, as fractions of the pinned scroll. Windows overlap so there is no dead stretch.
-           [start, end, stagger]: with stagger k each dot moves during (1 - k) of the window, and dots start one after another. */
-        const T_WORDS = [.03, .31, .62];   // noise gathers into the quote (random order)
-        const T_HIST = [.32, .58, .72];    // the quote pours into the histogram, bottom rows first
-        const T_SCAT = [.55, .76, .62];    // the histogram fans out into the scatter, left to right
-        const T_ZOOM = [.72, .93];         // the return axis zooms in on the signal
-        const T_BINS = [.80, .93];
-        const T_LINE = [.86, .98];
-        const ACT = [                      // [fade in from, to, fade out from, to, drift centre]
-          [-1, 0, .08, .15, 0],
-          [.13, .2, .34, .41, .27],
-          [.4, .47, .58, .65, .53],
-          [.63, .7, 2, 3, .84]
-        ];
-        const DRIFT = 150;                 // px of slow upward drift per unit of progress while text is on screen
-
-        const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
-        const smooth = t => t * t * (3 - 2 * t);
-        const ease = (a, b, p) => smooth(clamp01((p - a) / (b - a)));
-        const ss = x => { x = clamp01(x); return x * x * x * (x * (x * 6 - 15) + 10); };
-        const win = (p, w, d) => ss((p - w[0] - d * w[2] * (w[1] - w[0])) / ((w[1] - w[0]) * (1 - w[2])));
-        const lerp = (a, b, t) => a + (b - a) * t;
-        const hash = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
-        const rng = seed => () => {
-          seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-          let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-          return ((t ^ t >>> 14) >>> 0) / 4294967296;
-        };
-        const fmt = n => n.toLocaleString('en-US');
-        const signed = (v, dp) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(dp);
-
-        function makeData(N) {
-          const r = rng(20260119);
-          const gauss = () => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2831853 * v); };
-          const score = new Float32Array(N), ret = new Float32Array(N);
-          const s1 = new Float32Array(N), s2 = new Float32Array(N), s3 = new Float32Array(N);
-          for (let i = 0; i < N; i++) {
-            let u = r(), k = 0, acc = DATA.mix[0][0];
-            while (u > acc && k < DATA.mix.length - 1) { k++; acc += DATA.mix[k][0]; }
-            let s;
-            do s = DATA.mix[k][1] + DATA.mix[k][2] * gauss(); while (s < -.97 || s > .97);
-            score[i] = s;
-            ret[i] = DATA.alpha + DATA.beta * s + DATA.noise * gauss();
-            s1[i] = r(); s2[i] = r(); s3[i] = r();
-          }
-          let mx = 0, my = 0;
-          for (let i = 0; i < N; i++) { mx += score[i]; my += ret[i]; }
-          mx /= N; my /= N;
-          let sxy = 0, sxx = 0, syy = 0;
-          for (let i = 0; i < N; i++) { const dx = score[i] - mx, dy = ret[i] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
-          const slope = sxy / sxx, icpt = my - slope * mx;
-          const order = Array.from({ length: N }, (_, i) => i).sort((a, b) => score[a] - score[b]);
-          const bins = [];
-          for (let j = 0; j < DATA.bins; j++) {
-            const lo = Math.floor(j * N / DATA.bins), hi = Math.floor((j + 1) * N / DATA.bins);
-            let bx = 0, by = 0;
-            for (let q = lo; q < hi; q++) { bx += score[order[q]]; by += ret[order[q]]; }
-            bins.push([bx / (hi - lo), by / (hi - lo)]);
-          }
-          const bys = bins.map(b => b[1]);
-          return { score, ret, s1, s2, s3, slope, icpt, bins, my, sd: Math.sqrt(syy / N), bmin: Math.min(...bys), bmax: Math.max(...bys) };
-        }
-
-        function review(i) {
-          const s = D.score[i];
-          const P = POOLS[s < -.6 ? 0 : s < -.2 ? 1 : s < .2 ? 2 : s < .6 ? 3 : 4];
-          const text = P[0][Math.floor(hash(i, 21) * P[0].length)] + ' ' + P[1][Math.floor(hash(i, 22) * P[1].length)];
-          const title = (hash(i, 23) < .4 ? 'The ' : '') + FILM_A[Math.floor(hash(i, 24) * FILM_A.length)] + ' ' + FILM_B[Math.floor(hash(i, 25) * FILM_B.length)];
-          return { title, text };
-        }
-
-        /* ---------- one particle, in JavaScript. The vertex shader below is the same maths, line for line.
-           Used for hover hit-testing and for the 2D fallback. ---------- */
-        const STRIDE = 15; // nx ny | tx ty | hx hy | sx ret | s1 s2 s3 txt | dh dc | grey
-        let A = null;
-        function particle(i, U, o) {
-          const b0 = i * STRIDE;
-          const s1 = A[b0 + 8], s2 = A[b0 + 9], s3 = A[b0 + 10], txt = A[b0 + 11];
-          const a = win(U.p, T_WORDS, s1), b = win(U.p, T_HIST, A[b0 + 12]), c = win(U.p, T_SCAT, A[b0 + 13]);
-          const ang = U.t * .16 * (.6 + s2) + s3 * 6.2832;
-          const amp = (3 + s2 * 9) * (1 - txt * a) * (1 - b);
-          const nX = A[b0] + Math.cos(ang) * amp;
-          const nY = A[b0 + 1] + Math.sin(ang * 1.3) * amp - U.np * (40 + 220 * s3) * U.ps;
-          let x = lerp(nX, A[b0 + 2], a * txt), y = lerp(nY, A[b0 + 3] + U.qd, a * txt);
-          x = lerp(x, A[b0 + 4], b); y = lerp(y, A[b0 + 5], b);
-          const scY = U.ry + U.rh * (1 - (A[b0 + 7] - U.lo) / U.span);
-          x = lerp(x, A[b0 + 6], c); y = lerp(y, scY, c);
-          const w = s2 - .5;
-          y += (Math.sin(Math.PI * a) * 70 * txt + Math.sin(Math.PI * b) * 50 + Math.sin(Math.PI * c) * 36) * w;
-          x += Math.sin(Math.PI * b) * (s3 - .5) * 40;
-          let al = (.16 + .5 * s3) * (.78 + .22 * Math.sin(U.t * 2.1 * (.5 + s3) + s1 * 40));
-          al = lerp(al, lerp(.1, .95, txt), a);
-          al = lerp(al, .82, b);
-          al = lerp(al, .6, c);
-          if (c > 0) {
-            al *= 1 - .72 * U.zoom;
-            const oob = Math.max(U.ry - scY, scY - U.ry - U.rh);
-            if (oob > 0) al *= Math.max(0, 1 - oob / 70 * c);
-          }
-          o.x = x; o.y = y; o.al = al;
-          if (o.full) {
-            let sz = U.mob ? .9 + 1.1 * s3 : 1 + 1.3 * s3;
-            sz = lerp(sz, U.mob ? 1.5 : 1.9, a * txt);
-            sz = lerp(sz, U.colS * .8, b);
-            o.sz = lerp(sz, U.mob ? 1.5 : 1.8, c);
-            let g = .55 + .4 * s2;
-            g = lerp(g, .96, a * txt);
-            g = lerp(g, A[b0 + 14], b);
-            o.g = lerp(g, .8, c);
-          }
-        }
-
-        const VS = `
-precision highp float;
-attribute vec2 a_n; attribute vec2 a_t; attribute vec2 a_h; attribute vec2 a_sc;
-attribute vec4 a_r; attribute vec2 a_d; attribute float a_g;
-uniform vec2 u_res; uniform float u_dpr, u_p, u_t, u_np, u_ps, u_qd, u_lo, u_span, u_zoom, u_colS, u_mob, u_ry, u_rh;
-uniform vec3 u_w1, u_w2, u_w3;
-varying vec4 v_c; varying float v_k;
-float ss(float x){ x = clamp(x, 0.0, 1.0); return x * x * x * (x * (x * 6.0 - 15.0) + 10.0); }
-float win(vec3 w, float d){ return ss((u_p - w.x - d * w.z * (w.y - w.x)) / ((w.y - w.x) * (1.0 - w.z))); }
-void main(){
-  float s1 = a_r.x, s2 = a_r.y, s3 = a_r.z, txt = a_r.w;
-  float a = win(u_w1, s1), b = win(u_w2, a_d.x), c = win(u_w3, a_d.y);
-  float ang = u_t * 0.16 * (0.6 + s2) + s3 * 6.2832;
-  float amp = (3.0 + s2 * 9.0) * (1.0 - txt * a) * (1.0 - b);
-  float nX = a_n.x + cos(ang) * amp;
-  float nY = a_n.y + sin(ang * 1.3) * amp - u_np * (40.0 + 220.0 * s3) * u_ps;
-  float x = mix(nX, a_t.x, a * txt), y = mix(nY, a_t.y + u_qd, a * txt);
-  x = mix(x, a_h.x, b); y = mix(y, a_h.y, b);
-  float scY = u_ry + u_rh * (1.0 - (a_sc.y - u_lo) / u_span);
-  x = mix(x, a_sc.x, c); y = mix(y, scY, c);
-  float w = s2 - 0.5;
-  y += (sin(3.14159265 * a) * 70.0 * txt + sin(3.14159265 * b) * 50.0 + sin(3.14159265 * c) * 36.0) * w;
-  x += sin(3.14159265 * b) * (s3 - 0.5) * 40.0;
-  float al = (0.16 + 0.5 * s3) * (0.78 + 0.22 * sin(u_t * 2.1 * (0.5 + s3) + s1 * 40.0));
-  al = mix(al, mix(0.1, 0.95, txt), a);
-  al = mix(al, 0.82, b);
-  al = mix(al, 0.6, c);
-  if (c > 0.0) {
-    al *= 1.0 - 0.72 * u_zoom;
-    float oob = max(u_ry - scY, scY - u_ry - u_rh);
-    if (oob > 0.0) al *= max(0.0, 1.0 - oob / 70.0 * c);
-  }
-  float sz = u_mob > 0.5 ? 0.9 + 1.1 * s3 : 1.0 + 1.3 * s3;
-  sz = mix(sz, u_mob > 0.5 ? 1.5 : 1.9, a * txt);
-  sz = mix(sz, u_colS * 0.8, b);
-  sz = mix(sz, u_mob > 0.5 ? 1.5 : 1.8, c);
-  float g = 0.55 + 0.4 * s2;
-  g = mix(g, 0.96, a * txt);
-  g = mix(g, a_g, b);
-  g = mix(g, 0.8, c);
-  vec2 z = vec2(x, y) / u_res * 2.0 - 1.0;
-  gl_Position = vec4(z.x, -z.y, 0.0, 1.0);
-  float px = sz * u_dpr;
-  gl_PointSize = max(px, 2.0);
-  v_k = min(px / 2.0, 1.0);
-  v_c = vec4(g, g, g * 0.985, al);
-}`;
-        const FS = `
-precision mediump float;
-varying vec4 v_c; varying float v_k;
-void main(){
-  float e = length(gl_PointCoord - 0.5);
-  float a = (1.0 - smoothstep(0.3, 0.5, e)) * v_c.a * v_k;
-  gl_FragColor = vec4(v_c.rgb * a, a);
-}`;
-
-        /* ---------- renderers ---------- */
-        function makeGL(canvas) {
-          const gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true });
-          if (!gl) return null;
-          try {
-            const sh = (type, src) => {
-              const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-              if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-              return s;
-            };
-            const prog = gl.createProgram();
-            gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
-            gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
-            gl.linkProgram(prog);
-            if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-            gl.useProgram(prog);
-            const buf = gl.createBuffer();
-            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-            [['a_n', 2, 0], ['a_t', 2, 8], ['a_h', 2, 16], ['a_sc', 2, 24], ['a_r', 4, 32], ['a_d', 2, 48], ['a_g', 1, 56]].forEach(([n, size, off]) => {
-              const l = gl.getAttribLocation(prog, n);
-              if (l < 0) return;
-              gl.enableVertexAttribArray(l);
-              gl.vertexAttribPointer(l, size, gl.FLOAT, false, STRIDE * 4, off);
-            });
-            const u = {};
-            ['u_res', 'u_dpr', 'u_p', 'u_t', 'u_np', 'u_ps', 'u_qd', 'u_lo', 'u_span', 'u_zoom', 'u_colS', 'u_mob', 'u_ry', 'u_rh', 'u_w1', 'u_w2', 'u_w3']
-              .forEach(n => { u[n] = gl.getUniformLocation(prog, n); });
-            gl.uniform3f(u.u_w1, ...T_WORDS); gl.uniform3f(u.u_w2, ...T_HIST); gl.uniform3f(u.u_w3, ...T_SCAT);
-            gl.enable(gl.BLEND);
-            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-            gl.clearColor(0, 0, 0, 0);
-            return {
-              gl: true,
-              upload(arr) { gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); },
-              resize(w, h, dpr) {
-                canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-                gl.viewport(0, 0, canvas.width, canvas.height);
-                gl.uniform2f(u.u_res, w, h); gl.uniform1f(u.u_dpr, dpr);
-              },
-              draw(U, n) {
-                gl.uniform1f(u.u_p, U.p); gl.uniform1f(u.u_t, U.t); gl.uniform1f(u.u_np, U.np); gl.uniform1f(u.u_ps, U.ps);
-                gl.uniform1f(u.u_qd, U.qd); gl.uniform1f(u.u_lo, U.lo); gl.uniform1f(u.u_span, U.span); gl.uniform1f(u.u_zoom, U.zoom);
-                gl.uniform1f(u.u_colS, U.colS); gl.uniform1f(u.u_mob, U.mob ? 1 : 0); gl.uniform1f(u.u_ry, U.ry); gl.uniform1f(u.u_rh, U.rh);
-                gl.clear(gl.COLOR_BUFFER_BIT);
-                gl.drawArrays(gl.POINTS, 0, n);
-              }
-            };
-          } catch (err) {
-            return null;
-          }
-        }
-        function make2D(canvas) {
-          const ctx = canvas.getContext('2d');
-          const o = { full: true };
-          let w = 0, h = 0;
-          return {
-            gl: false,
-            upload() { },
-            resize(W2, H2, dpr) { canvas.width = Math.round(W2 * dpr); canvas.height = Math.round(H2 * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); w = W2; h = H2; },
-            draw(U, n) {
-              ctx.clearRect(0, 0, w, h);
-              for (let i = 0; i < n; i++) {
-                particle(i, U, o);
-                if (o.al < .02) continue;
-                const s = Math.max(1.2, o.sz), g = Math.round(o.g * 255);
-                ctx.globalAlpha = o.al;
-                ctx.fillStyle = `rgb(${g},${g},${g})`;
-                ctx.fillRect(o.x - s / 2, o.y - s / 2, s, s);
-              }
-              ctx.globalAlpha = 1;
-            }
-          };
-        }
-        let renderer = makeGL(glCanvas);
-        if (!renderer) {
-          const fresh = glCanvas.cloneNode(false);
-          glCanvas.replaceWith(fresh);
-          glCanvas = fresh;
-          renderer = make2D(glCanvas);
-        }
-        const N = renderer.gl ? (stageEl.clientWidth < 680 ? 5200 : 11000) : 2600;
-        const D = makeData(N);
-        A = new Float32Array(N * STRIDE);
-
-        /* ---------- layout: every particle's target in every act, uploaded once ---------- */
-        let W = 0, H = 0, DPR = 1, mobile = false, R = null, qBox = null, colS = 3, heroTop = 0, span = 1;
-        function layout() {
-          W = stageEl.clientWidth; H = stageEl.clientHeight; mobile = W < 680;
-          DPR = Math.min(devicePixelRatio || 1, mobile ? 1.75 : 2);
-          R = mobile ? { x: 46, y: Math.max(84, H * .12), w: W - 66, h: H * .31 } : { x: W * .535, y: H * .21, w: W * .4, h: H * .56 };
-          heroTop = hero.getBoundingClientRect().top + scrollY;
-          span = Math.max(1, hero.offsetHeight - stageEl.offsetHeight);
-          renderer.resize(W, H, DPR);
-          uiCanvas.width = Math.round(W * DPR); uiCanvas.height = Math.round(H * DPR);
-          ui.setTransform(DPR, 0, 0, DPR, 0, 0);
-          const put = (i, k, v) => { A[i * STRIDE + k] = v; };
-
-          // act 0: a field of noise
-          const cx = R.x + R.w / 2, cy = R.y + R.h / 2;
-          for (let i = 0; i < N; i++) {
-            let x, y;
-            if (hash(i, 5) < (mobile ? .7 : .55)) {
-              x = mobile ? W * hash(i, 6) : W * (.2 + .8 * hash(i, 6));
-              y = mobile ? H * (.04 + .52 * hash(i, 7)) : H * (.05 + .98 * hash(i, 7));
-            } else {
-              const g = Math.sqrt(-2 * Math.log(Math.max(1e-6, hash(i, 8)))), th = 6.2832 * hash(i, 9);
-              x = cx + g * Math.cos(th) * R.w * .42;
-              y = cy + g * Math.sin(th) * R.h * .48;
-            }
-            put(i, 0, x); put(i, 1, y);
-            put(i, 8, D.s1[i]); put(i, 9, D.s2[i]); put(i, 10, D.s3[i]);
-          }
-
-          // act 1: one review, written in particles
-          const fs = Math.max(26, Math.min(mobile ? 46 : 86, R.w / 8.4));
-          const font = `italic 400 ${fs}px Georgia, "Times New Roman", serif`;
-          const off = document.createElement('canvas');
-          const oc = off.getContext('2d', { willReadFrequently: true });
-          oc.font = font;
-          const lines = [];
-          let line = '';
-          for (const word of DATA.quote.split(' ')) {
-            const test = line ? line + ' ' + word : word;
-            if (line && oc.measureText(test).width > R.w) { lines.push(line); line = word; } else line = test;
-          }
-          if (line) lines.push(line);
-          const lh = fs * 1.13, pad = Math.ceil(fs * .3);
-          const bw = Math.ceil(Math.max(...lines.map(l => oc.measureText(l).width))) + pad * 2;
-          const bh = Math.ceil(lines.length * lh) + pad * 2;
-          off.width = bw; off.height = bh;
-          oc.font = font; oc.fillStyle = '#fff';
-          lines.forEach((l, k) => oc.fillText(l, pad, pad + fs * .92 + k * lh));
-          const img = oc.getImageData(0, 0, bw, bh).data;
-          const ink = [];
-          for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) if (img[(y * bw + x) * 4 + 3] > 140) ink.push(x, y);
-          const M = ink.length / 2;
-          const ox = R.x - pad, oy = R.y + (R.h - bh) / 2;
-          qBox = { x: R.x, y: oy + pad, w: bw - pad * 2, h: bh - pad * 2 };
-          const K = Math.min(Math.round(N * .8), M);
-          const pick = new Uint32Array(M);
-          for (let k = 0; k < M; k++) pick[k] = k;
-          const rr = rng(11);
-          for (let k = 0; k < K; k++) { const j = k + Math.floor(rr() * (M - k)); const t = pick[k]; pick[k] = pick[j]; pick[j] = t; }
-          for (let i = 0; i < N; i++) {
-            if (i < K) {
-              const q = pick[i];
-              put(i, 2, ox + ink[2 * q] + (hash(i, 10) - .5) * .7);
-              put(i, 3, oy + ink[2 * q + 1] + (hash(i, 11) - .5) * .7);
-              put(i, 11, 1);
-            } else {
-              put(i, 2, A[i * STRIDE]); put(i, 3, A[i * STRIDE + 1]); put(i, 11, 0);
-            }
-          }
-
-          // act 2: every review becomes a score, stacked into a dot histogram that fills from the bottom
-          const FINE = 120, cnt = new Uint32Array(FINE);
-          for (let i = 0; i < N; i++) cnt[Math.min(FINE - 1, Math.floor((D.score[i] + 1) / 2 * FINE))]++;
-          let peak = 0;
-          for (const c of cnt) peak = Math.max(peak, c);
-          colS = Math.sqrt(R.h * .9 / (peak / (R.w / FINE)));
-          const BAR = 3, cw = colS * BAR, cols = Math.ceil(R.w / cw), fill = new Uint32Array(cols);
-          const row = new Uint32Array(N);
-                    for (let i = 0; i < N; i++) {
-            const xs = (D.score[i] + 1) / 2 * R.w;
-            const c = Math.min(cols - 1, Math.floor(xs / cw));
-            const k = fill[c]++;
-            row[i] = Math.floor(k / BAR);
-            put(i, 4, R.x + c * cw + (k % BAR + .5) * colS);
-            put(i, 5, R.y + R.h - (row[i] + .5) * colS);
-            put(i, 6, R.x + xs);           // act 3 uses the exact score on x
-            put(i, 7, D.ret[i]);
-            put(i, 14, .5 + .45 * (D.score[i] + 1) / 2);
-          }
-          // staggers by rank, so the same number of dots is in flight at every moment
-          const byRow = Array.from({ length: N }, (_, i) => i).sort((a, b) => row[a] - row[b] || D.s1[a] - D.s1[b]);
-          byRow.forEach((i, r) => put(i, 12, .85 * r / N + .15 * D.s1[i]));        // bottom rows land first
-          const byScore = Array.from({ length: N }, (_, i) => i).sort((a, b) => D.score[a] - D.score[b]);
-          byScore.forEach((i, r) => put(i, 13, .8 * r / N + .2 * D.s2[i]));        // scatter opens left to right
-          renderer.upload(A);
-          uiKey = '';
-        }
-
-        /* ---------- per-frame state ---------- */
-        const U = { p: 0, t: 0, np: 0, ps: 1, qd: 0, lo: 0, span: 1, zoom: 0, colS: 3, mob: false, ry: 0, rh: 1 };
-        function setUniforms(p, t) {
-          U.p = p; U.t = t; U.mob = mobile; U.colS = colS; U.ry = R.y; U.rh = R.h;
-          U.ps = mobile ? .6 : 1;
-          U.np = Math.min(p, .32);                                       // noise drifts up with the scroll (depth by dot)
-          U.qd = -(Math.min(Math.max(p, .2), .45) - .33) * 120 * U.ps;   // the quote keeps rising gently while it is held
-          U.zoom = ease(T_ZOOM[0], T_ZOOM[1], p);
-          const s0 = 5.4 * D.sd, s1 = (D.bmax - D.bmin) * 1.7;
-          U.span = s0 * Math.pow(s1 / s0, U.zoom);
-          U.lo = lerp(D.my, (D.bmin + D.bmax) / 2, U.zoom) - U.span / 2;
-        }
-        const yOf = v => R.y + R.h * (1 - (v - U.lo) / U.span);
-        const bxOf = v => R.x + (v + 1) / 2 * R.w;
-
-        const ptr = { on: false, x: -1, y: -1, dirty: false, touch: false };
-        let hoverIdx = -1, hoverBin = -1, tipKey = '', uiKey = '', hoverP = -1;
-        const probe = { full: false };
-        function findHover(p) {
-          hoverIdx = -1; hoverBin = -1;
-          const rad = finePointer ? 16 : 28;
-          let best = rad * rad;
-          if (p > .92) {
-            for (let j = 0; j < D.bins.length; j++) {
-              const dx = bxOf(D.bins[j][0]) - ptr.x, dy = yOf(D.bins[j][1]) - ptr.y, dd = dx * dx + dy * dy;
-              if (dd < Math.min(best, 196)) { best = dd; hoverBin = j; }
-            }
-            if (hoverBin >= 0) return;
-          }
-          for (let i = 0; i < N; i++) {
-            particle(i, U, probe);
-            if (probe.al < .12) continue;
-            const dx = probe.x - ptr.x, dy = probe.y - ptr.y, dd = dx * dx + dy * dy;
-            if (dd < best) { best = dd; hoverIdx = i; }
-          }
-        }
-        function hoverPoint() {
-          if (hoverBin >= 0) return [bxOf(D.bins[hoverBin][0]), yOf(D.bins[hoverBin][1])];
-          if (hoverIdx >= 0) { particle(hoverIdx, U, probe); return [probe.x, probe.y]; }
-          return null;
-        }
-
-        function render(p, pt, t) {
-          setUniforms(p, t);
-          renderer.draw(U, N);
-          if (!ptr.on) { hoverIdx = hoverBin = -1; }
-          else if (ptr.dirty || p !== hoverP) { findHover(p); ptr.dirty = false; hoverP = p; }
-          const hp = hoverPoint();
-          const key = p.toFixed(4) + '|' + hoverBin + '|' + hoverIdx;
-          if (key !== uiKey || hoverIdx >= 0) { drawUI(p, hp); uiKey = key; }
-          updateTip(p, hp);
-          setCopy(pt);
-        }
-
-        function label(text, x, y, size, color, alpha, align = 'left', weight = 600) {
-          if (alpha <= .002) return;
-          ui.globalAlpha = alpha; ui.fillStyle = color; ui.textAlign = align;
-          ui.font = `${weight} ${size}px ${MONO}`;
-          ui.fillText(text, x, y);
-        }
-
-        function drawUI(p, hp) {
-          ui.clearRect(0, 0, W, H);
-          ui.save();
-          ui.lineWidth = 1;
-          const fsS = mobile ? 9 : 10.5;
-
-          // running caption above the chart
-          const hy = R.y - (mobile ? 14 : 30), z2 = ease(.86, .92, p);
-          [['THOUSANDS OF REVIEWS · UNREAD', 1 - ease(.11, .16, p)],
-          ['ONE REVIEW, UP CLOSE', ease(.15, .2, p) * (1 - ease(.36, .41, p))],
-          ['EVERY REVIEW · SCORED', ease(.41, .46, p) * (1 - ease(.58, .63, p))],
-          ['SENTIMENT VS RETURN', ease(.62, .67, p) * (1 - z2)],
-          ['BINNED MEANS · FITTED LINE', z2]
-          ].forEach(([t, a]) => label(t, R.x, hy, fsS, INK, a * .9));
-          label('ILLUSTRATIVE DATA', R.x + R.w, hy, fsS, MUTED, .7 * ease(.03, .1, p), 'right');
-
-          // the LLM reads the review: the score bar fills while the quote is held
-          const qa = ease(.24, .29, p) * (1 - ease(.36, .42, p));
-          if (qa > .002) {
-            const y0 = qBox.y + qBox.h + U.qd + (mobile ? 24 : 36);
-            const bx = R.x + (mobile ? 104 : 128), bw = mobile ? 110 : 150;
-            const fillT = ss((p - .25) / .09);
-            label('LLM SENTIMENT', R.x, y0, fsS, MUTED, qa);
-            ui.globalAlpha = qa;
-            ui.fillStyle = 'rgba(242, 241, 237, .14)'; ui.fillRect(bx, y0 - 5, bw, 3);
-            ui.fillStyle = INK;
-            ui.fillRect(bx + bw / 2, y0 - 5, bw / 2 * DATA.quoteScore * fillT, 3);
-            ui.fillRect(bx + bw / 2 - .5, y0 - 9, 1, 11);
-            label(signed(DATA.quoteScore * fillT, 2), bx + bw + 12, y0, fsS + 1, INK, qa);
-          }
-
-          // x axis: sentiment
-          const xa = ease(.38, .47, p);
-          if (xa > .002) {
-            const y0 = R.y + R.h + 12;
-            ui.strokeStyle = INK; ui.globalAlpha = xa * .45;
-            ui.beginPath(); ui.moveTo(R.x, y0 + .5); ui.lineTo(R.x + R.w, y0 + .5); ui.stroke();
-            [[-1, 'NEGATIVE', 'left'], [0, 'NEUTRAL', 'center'], [1, 'POSITIVE', 'right']].forEach(([v, t, al]) => {
-              const x = Math.round(bxOf(v)) + .5;
-              ui.globalAlpha = xa * .45; ui.beginPath(); ui.moveTo(x, y0); ui.lineTo(x, y0 + 5); ui.stroke();
-              label(t, x, y0 + 18, fsS - 1, MUTED, xa * .85, al);
-            });
-            if (!mobile) label('LLM SENTIMENT SCORE', R.x + R.w, y0 + 36, fsS - 1, MUTED, xa * .55, 'right');
-          }
-
-          // y axis: returns, rescaled as we zoom into the signal
-          const ya = ease(.6, .7, p);
-          if (ya > .002) {
-            const x0 = Math.round(R.x - 12) + .5;
-            ui.strokeStyle = INK; ui.globalAlpha = ya * .45;
-            ui.beginPath(); ui.moveTo(x0, R.y); ui.lineTo(x0, R.y + R.h); ui.stroke();
-            const raw = U.span / 5, mag = Math.pow(10, Math.floor(Math.log10(raw)));
-            const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
-            for (let k = Math.ceil(U.lo / step); k * step <= U.lo + U.span + 1e-9; k++) { // ticks without numbers: the data is illustrative
-              const y = Math.round(yOf(k * step)) + .5;
-              ui.globalAlpha = ya * .45; ui.beginPath(); ui.moveTo(x0 - 5, y); ui.lineTo(x0, y); ui.stroke();
-            }
-            const yz = yOf(0);
-            if (yz > R.y && yz < R.y + R.h) {
-              ui.globalAlpha = ya * .22; ui.setLineDash([3, 6]);
-              ui.beginPath(); ui.moveTo(R.x, Math.round(yz) + .5); ui.lineTo(R.x + R.w, Math.round(yz) + .5); ui.stroke();
-              ui.setLineDash([]);
-            }
-            if (!mobile) label('RETURN', x0 - 9, R.y - 10, fsS - 1, MUTED, ya * .8, 'right');
-          }
-
-          // the signal: binned means and the fitted line, in the one accent colour (soft halo, no blur filter)
-          const B = D.bins.length;
-          const lt = ss((p - T_LINE[0]) / (T_LINE[1] - T_LINE[0]));
-          if (lt > 0) {
-            const a0 = D.bins[0][0], a1 = lerp(a0, D.bins[B - 1][0], lt);
-            ui.strokeStyle = SIGNAL; ui.lineCap = 'round';
-            ui.beginPath(); ui.moveTo(bxOf(a0), yOf(D.icpt + D.slope * a0)); ui.lineTo(bxOf(a1), yOf(D.icpt + D.slope * a1));
-            ui.globalAlpha = .16; ui.lineWidth = 7; ui.stroke();
-            ui.globalAlpha = 1; ui.lineWidth = 2; ui.stroke();
-          }
-          const r0 = mobile ? 3.3 : 4.4, binLen = (T_BINS[1] - T_BINS[0]) * .35;
-          for (let j = 0; j < B; j++) {
-            const st = T_BINS[0] + j / (B - 1) * (T_BINS[1] - T_BINS[0] - binLen);
-            const s = ss((p - st) / binLen);
-            if (s <= 0) continue;
-            const x = bxOf(D.bins[j][0]), y = yOf(D.bins[j][1]), r = r0 * (.4 + .6 * s);
-            ui.fillStyle = SIGNAL;
-            ui.globalAlpha = s * .14; ui.beginPath(); ui.arc(x, y, r * 2, 0, 6.2832); ui.fill();
-            ui.globalAlpha = s; ui.beginPath(); ui.arc(x, y, r, 0, 6.2832); ui.fill();
-          }
-
-          if (hp) {
-            ui.globalAlpha = 1; ui.strokeStyle = INK; ui.lineWidth = 1.5;
-            ui.beginPath(); ui.arc(hp[0], hp[1], hoverBin >= 0 ? 9 : 7, 0, 6.2832); ui.stroke();
-            if (hoverIdx >= 0) { ui.fillStyle = INK; ui.beginPath(); ui.arc(hp[0], hp[1], 2.4, 0, 6.2832); ui.fill(); }
-          }
-          ui.restore();
-        }
-
-        const setBar = s => {
-          tipBar.style.left = (s >= 0 ? 50 : 50 + s * 50) + '%';
-          tipBar.style.width = Math.abs(s) * 50 + '%';
-          tipScore.textContent = signed(s, 2);
-        };
-        let tipShown = false, tipW = 272, tipH = 150;
-        function updateTip(p, hp) {
-          if (!hp) {
-            if (tipShown) { tip.classList.remove('on'); tipShown = false; }
-            tipKey = '';
-            return;
-          }
-          const key = hoverBin >= 0 ? 'b' + hoverBin : 'd' + hoverIdx;
-          if (key !== tipKey) {
-            tipKey = key;
-            if (hoverBin >= 0) {
-              const [bx] = D.bins[hoverBin];
-              tipFilm.textContent = `Bin ${hoverBin + 1} of ${D.bins.length}`;
-              tipText.textContent = 'The average of every review in this bin.';
-              setBar(bx);
-              tipTag.textContent = 'Illustrative data';
-            } else {
-              const i = hoverIdx, rv = review(i);
-              tipFilm.textContent = `${rv.title} · #${fmt(i + 1)}`;
-              tipText.textContent = `“${rv.text}”`;
-              setBar(D.score[i]);
-              tipTag.textContent = 'Illustrative review';
-            }
-            tipW = tip.offsetWidth; tipH = tip.offsetHeight; // measured only when the content changes
-          }
-          let x = hp[0] + 18, y = hp[1] - tipH / 2;
-          if (x + tipW > W - 12) x = hp[0] - 18 - tipW;
-          x = Math.max(12, x);
-          y = Math.max(76, Math.min(H - tipH - 12, y));
-          tip.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-          if (!tipShown) { tip.classList.add('on'); tipShown = true; }
-        }
-
-        // copy: crossfades plus a slow continuous drift, written only when a value actually changes
-        const actState = acts.map(() => ({ o: -1, y: 1e9, v: '' }));
-        let stepNow = -1, lineNow = -1;
-        function setCopy(pt) {
-          acts.forEach((el, k) => {
-            const [a0, a1, b0, b1, mid] = ACT[k], st = actState[k];
-            const inn = a0 < 0 ? 1 : ss((pt - a0) / (a1 - a0)), out = 1 - ss((pt - b0) / (b1 - b0)), o = Math.min(inn, out);
-            const dy = (1 - inn) * 34 - (1 - out) * 34 + (mid - pt) * (mobile ? DRIFT * .45 : DRIFT);
-            const v = o > .004 ? 'visible' : 'hidden';
-            if (v !== st.v) { el.style.visibility = v; st.v = v; }
-            if (v === 'hidden') return;
-            if (Math.abs(o - st.o) > .002) { el.style.opacity = o.toFixed(3); st.o = o; }
-            if (Math.abs(dy - st.y) > .05) { el.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0)`; st.y = dy; }
-          });
-          const s = pt < .17 ? 0 : pt < .4 ? 1 : pt < .6 ? 2 : 3;
-          if (s !== stepNow) { stepItems.forEach((li, k) => li.classList.toggle('on', k === s)); stepNow = s; }
-          if (Math.abs(pt - lineNow) > .0005) { progressLine.style.transform = `scaleX(${pt.toFixed(4)})`; lineNow = pt; }
-        }
-
-        /* ---------- loop: eased progress from the cached hero position (no layout reads while scrolling) ---------- */
-        const progressNow = () => clamp01((scrollY - heroTop) / span);
-        const TAU = wheelSmoothing ? 45 : 85; // ms; the wheel smoother already glides, so the scene only needs a little easing
-        let target = 0, cur = 0, raf = 0, last = 0, inView = true;
-        function tick(now) {
-          raf = 0;
-          const dt = last ? Math.min(now - last, 64) : 16;
-          last = now;
-          cur += (target - cur) * (1 - Math.exp(-dt / TAU));
-          if (Math.abs(target - cur) < 2e-5) cur = target;
-          const t = reduced ? 0 : (now / 1000) % 3600;
-          render(reduced ? 1 : cur, reduced ? 0 : cur, t);
-          // keep breathing while the noise and the quote are on screen; once settled in the charts, idle until something changes
-          if (!reduced && inView && (cur !== target || cur < .58 || hoverIdx >= 0)) raf = requestAnimationFrame(tick);
-          else last = 0;
-        }
-        const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
-
-        // hover: only after the mouse really moves, never while the page is scrolling under a still cursor
-        stageEl.addEventListener('pointermove', e => {
-          if (e.pointerType !== 'mouse') return;
-          const b = stageEl.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-          if (Math.abs(x - ptr.x) < .5 && Math.abs(y - ptr.y) < .5) return;
-          ptr.x = x; ptr.y = y; ptr.on = true; ptr.dirty = true; ptr.touch = false;
-          kick();
-        });
-        stageEl.addEventListener('pointerleave', () => { if (!ptr.touch) { ptr.on = false; kick(); } });
-        if (!finePointer) {
-          stageEl.addEventListener('click', e => {
-            const b = stageEl.getBoundingClientRect();
-            ptr.x = e.clientX - b.left; ptr.y = e.clientY - b.top; ptr.on = true; ptr.dirty = true; ptr.touch = true;
-            kick();
-          });
-        }
-        addEventListener('scroll', () => {
-          target = progressNow();
-          if (ptr.on) { ptr.on = false; }
-          kick();
-        }, { passive: true });
-
-        let lastW = 0, lastH = 0;
-        const relayout = () => {
-          if (stageEl.clientWidth === lastW && stageEl.clientHeight === lastH) { heroTop = hero.getBoundingClientRect().top + scrollY; span = Math.max(1, hero.offsetHeight - stageEl.offsetHeight); return; }
-          lastW = stageEl.clientWidth; lastH = stageEl.clientHeight;
-          layout(); target = cur = progressNow(); kick();
-        };
-        addEventListener('resize', relayout);
-        addEventListener('load', relayout);
-        if ('IntersectionObserver' in window) new IntersectionObserver(es => { inView = es[0].isIntersecting; if (inView) kick(); }).observe(hero);
-
-        layout();
-        lastW = W; lastH = H;
-        target = cur = progressNow();
-        kick();
-
-        /* ---------- page-wide inertial wheel scrolling (desktop mouse and trackpad only) ----------
-           Mouse wheels move in 100px notches; this turns each notch into a short glide.
-           Keyboard, scrollbar, links and touch keep the browser's own scrolling. */
-        if (wheelSmoothing) {
-          let cy = scrollY, ty = scrollY, run = false, lastT = 0, setY = -1;
-          const maxY = () => document.documentElement.scrollHeight - innerHeight;
-          const step = now => {
-            if (!run) { lastT = 0; return; }
-            const dt = lastT ? Math.min(now - lastT, 50) : 16;
-            lastT = now;
-            cy += (ty - cy) * (1 - Math.exp(-dt / 115));
-            if (Math.abs(ty - cy) < .35) cy = ty;
-            setY = cy;
-            window.scrollTo({ top: cy, behavior: 'instant' });
-            if (cy !== ty) requestAnimationFrame(step); else { run = false; lastT = 0; }
-          };
-          addEventListener('wheel', e => {
-            if (e.ctrlKey || e.defaultPrevented || document.body.classList.contains('menu-open')) return;
-            if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-            e.preventDefault();
-            const d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight * .9 : 1);
-            if (!run) cy = ty = scrollY;
-            ty = Math.max(0, Math.min(maxY(), ty + d));
-            if (!run) { run = true; lastT = 0; requestAnimationFrame(step); }
-          }, { passive: false });
-          addEventListener('scroll', () => {
-            if (run && Math.abs(scrollY - setY) > 2) run = false; // a key press, the scrollbar or a link took over
-            if (!run) cy = ty = scrollY;
-          }, { passive: true });
-        }
-      }
-
-      if ('IntersectionObserver' in window) {
-        const revealObserver = new IntersectionObserver((entries, observer) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
-          });
-        }, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
-        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-
-        const visual = document.querySelector('.research-visual');
-        const steps = [...document.querySelectorAll('.research-step')];
-        const stepObserver = new IntersectionObserver(entries => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              const index = entry.target.dataset.step;
-              visual.dataset.current = index;
-              steps.forEach(step => step.classList.toggle('is-active', step.dataset.step === index));
-            }
-          });
-        }, { rootMargin: '-35% 0px -35% 0px' });
-        steps.forEach(step => stepObserver.observe(step));
-      } else {
-        document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
-      }
-
-      const toggle = document.querySelector('.nav-toggle');
-      const nav = document.querySelector('.site-nav');
-      function closeMenu() {
-        nav.classList.remove('is-open');
-        document.body.classList.remove('menu-open');
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.setAttribute('aria-label', 'Open navigation');
-      }
-      toggle.addEventListener('click', () => {
-        const open = !nav.classList.contains('is-open');
-        nav.classList.toggle('is-open', open);
-        document.body.classList.toggle('menu-open', open);
-        toggle.setAttribute('aria-expanded', String(open));
-        toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-      });
-      nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
-      addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
-    })();
-  </script>
+  <div id="copy-status" role="status"></div>
+  <dialog id="manual-copy" aria-label="Copy text">
+    <form method="dialog">
+      <p>Select and copy the text below.</p>
+      <textarea rows="9" readonly aria-label="Text to copy"></textarea>
+      <button type="submit">Close</button>
+    </form>
+  </dialog>
 </body>
-
 </html>
