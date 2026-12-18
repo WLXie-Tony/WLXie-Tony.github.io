@@ -112,7 +112,7 @@ em { font-family: var(--serif); font-weight: 400; font-size: 1.095em; line-heigh
 .nav-toggle { display: none }
 
 /* The canvases and the story share one sticky viewport. */
-.hero { height: 288svh; position: relative }
+.hero { height: 338svh; position: relative }
 .hero-stage {
   height: 100svh; min-height: 500px; position: sticky; top: 0; isolation: isolate; overflow: hidden;
   background: radial-gradient(ellipse 48% 67% at 76% 50%, #191a1b 0%, #111214 42%, transparent 100%), var(--night);
@@ -755,7 +755,7 @@ dialog button { text-decoration: underline }
   .background-panels button::after { grid-column: 2; grid-row: 1 / 3 }
 }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (height > 500px) {
-  .hero { height: 246svh }
+  .hero { height: 324svh }
   .hero-stage { min-height: 560px; background: radial-gradient(ellipse 72% 36% at 55% 28%, #1b1b1c,transparent), var(--night) }
   .act { width: 100%; top: 68.5% }
   .act-0 { top: 66% }

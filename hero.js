@@ -365,7 +365,8 @@
     const x = mix(rect.x + rect.w * .47, words.x + words.width / 2, zoom) - width / 2;
     const y = mix(waveTop + waveHeight * .67, words.y, zoom);
     const step = size + (words.step - words.size) * ramp(.118, .255, p);
-    return { x, y, width, size, scale, zoom, step };
+    const underline = words.underline * scale * ramp(.216, .284, p);
+    return { x, y, width, size, scale, zoom, step, underline };
   }
 
   function drawPoints(p, pose) {
@@ -385,9 +386,9 @@
     const stagger = 1 - ramp(0, .14, p);
     const pullRadius = Math.min(130, w * .23);
     const pull = pointer.pull * ramp(.135, .038, p);
-    // Keep the letterforms readable while particles cross them in either direction.
-    const light = p < waveEnd ? 1 - .62 * ramp(.10, .185, p) * ramp(.28, .21, p)
-      : 1 - .78 * ramp(.375, .445, p) * ramp(.56, .48, p);
+    // Leave the moving grains bright enough to see before the type fills in.
+    const light = p < waveEnd ? 1 - .32 * ramp(.10, .185, p) * ramp(.28, .21, p)
+      : 1 - .43 * ramp(.375, .445, p) * ramp(.56, .48, p);
     let near = pointer.touch ? 32 ** 2 : 14 ** 2;
     let selected = -1;
     const test = pointer.on && p < .13 && (mobile ? pointer.y < H * .43 : pointer.x > W * .51);
@@ -406,7 +407,10 @@
         const xPos = u + .04 * (v * v - .5);
         const mask = ramp(-.213, .095, xPos) * ramp(1.24, 1.07, xPos) *
             ramp(-.27, .15, yPos) * ramp(mobile ? 1.1 : 1.25, .91, yPos);
-        const gather = ramp(.062 + .091 * r, waveEnd - .091 * (1 - r), p);
+        // Stagger the strokes along each line, with the second line following the first.
+        const row = words.targets[k + 1] - words.y > words.step * .48 ? 1 : 0;
+        const delay = .125 * (.45 * r + .38 * (words.targets[k] - words.x) / words.width + .17 * row);
+        const gather = ramp(.062 + delay, waveEnd - .125 + delay, p);
         const arc = gather * (1 - gather) * (z - .5) * .96;
         const shining = deep === 1 && (Math.abs(v) < .016 || z > .994);
         const hot = shining && u > .13 && u < .93 && gather < .5;
@@ -414,7 +418,6 @@
         const focal = .78 + .22 * Math.sin(time * 1.19 + 11 * r + 5 * u);
         const show = 1 - stagger * (1 - animation);
         const tx = pose.x + (words.targets[k] - words.x) * pose.scale;
-        const row = words.targets[k + 1] - words.y > words.step * .48 ? 1 : 0;
         const ty = pose.y + (words.targets[k + 1] - words.y - row * words.step) * pose.scale + row * pose.step;
         px = mix(x + w * xPos, tx, gather) + arc * w * offset;
         py = mix(waveTop + waveHeight * yPos, ty, gather) + arc * h;
@@ -434,7 +437,8 @@
           }
         }
       } else {
-        const group = ramp(.39 + .084 * r, .5 + .084 * r, p);
+        const delay = .096 * (.48 * r + .52 * (words.targets[k] - words.x) / words.width);
+        const group = ramp(.39 + delay, .488 + delay, p);
         const reveal = ramp(.69 + .09 * z, .85 + .09 * z, p);
         const arc = (group * (1 - group) + reveal * (1 - reveal)) * (r - .5);
         const tx = mix(streams[j], streams[j + 3], reveal);
@@ -455,8 +459,8 @@
     const u = .53 + glideX * .8;
     // Skirt the left edge of the growing text before tracing its underline.
     const a = ramp(.08, .16, p), b = ramp(.38, .61, p), c = ramp(.7, .93, p);
-    const start = pose.x - (1 - ramp(.2, .24, p)) * w * .055;
-    marker.x = mix(x + w * (u - .02), start, a) + words.underline * pose.scale * ramp(.20, .255, p);
+    const start = pose.x - (1 - ramp(.185, .216, p)) * w * .055;
+    marker.x = mix(x + w * (u - .02), start, a) + pose.underline;
     marker.y = mix(waveTop + waveHeight * wave(u, 0), pose.y + pose.step + pose.size * .16, ramp(.13, .215, p));
     marker.x = mix(mix(marker.x, x + .904 * w, b), signal.x, c);
     marker.y = mix(mix(marker.y, y + .5 * h, ramp(.45, .61, p)), signal.y, c);
@@ -485,19 +489,21 @@
     const { x, y, width, size, scale, zoom, step } = pose;
     const over = pointer.on && p < .1 && pointer.x >= x && pointer.x <= x + width &&
       pointer.y > y - size && pointer.y < y + size * 1.25;
-    const opacity = over ? 1 : mix(.95, .87, zoom);
-    const group = ramp(.425, .548, p);
+    const assembling = ramp(.08, .155, p) * (1 - ramp(.225, .278, p));
+    const releasing = ramp(.392, .46, p) * (1 - ramp(.495, .55, p));
+    const opacity = over ? 1 : mix(.95, .87, zoom) * (1 - .79 * assembling - .59 * releasing);
+    const group = ramp(.456, .558, p);
     ui.save();
     ui.textAlign = 'left';
     ui.font = words.font;
     ui.strokeStyle = '#090a0bcc';
     ui.lineJoin = 'round';
-    if (p < .498) {
+    if (p < .465) {
       ui.save();
       ui.translate(x, y);
       ui.scale(scale, scale);
       ui.fillStyle = ivory;
-      ui.globalAlpha = opacity * ramp(.498, .427, p);
+      ui.globalAlpha = opacity * ramp(.465, .41, p);
       if (zoom < 1) {
         ui.lineWidth = (1 - zoom) * 3 / scale;
         ui.strokeText(example[0], 0, 0);
@@ -532,7 +538,7 @@
   function drawLabels(p, point, pose) {
     const { x, y, w, h } = rect;
     const fs = mobile || w < 325 ? 11 : 12;
-    const qa = ramp(.184, .242, p) * ramp(.498, .425, p);
+    const qa = ramp(.214, .27, p) * ramp(.461, .398, p);
     const sa = ramp(.485, .549, p) * ramp(.826, .744, p);
     const ea = ramp(.803, .871, p);
     const header = y + fs;
@@ -581,12 +587,10 @@
       const caption = Math.max(16, Math.min(26, h * .077));
       const meal = pose.y + pose.size * .16;
       const intent = meal + pose.step;
-      const trace = active === 1 ? ramp(.03, .45, elapsed) : 1;
+      const trace = ramp(.204, .257, p);
       line(pose.x + words.quote, meal, pose.x + words.quote + words.meal * pose.scale * trace, meal, qa * .56, gray);
       label('POSITIVE SENTIMENT', pose.x, meal + caption, qa, gray, 'left', fs);
-      const width = words.underline * pose.scale * (active === 1 ? ramp(.23, .76, elapsed) : 1);
-      if (active === 1 && elapsed < .76) marker.x = pose.x + width;
-      line(pose.x, intent, pose.x + width, intent, qa, orange);
+      line(pose.x, intent, pose.x + pose.underline, intent, qa, orange);
       label('NEGATIVE RETURN INTENT', pose.x, intent + caption, qa, orange, 'left', fs);
     }
     if (sa > 0) {
@@ -765,7 +769,15 @@
       pointer.dx = pointer.dy = pointer.pull = 0;
     } else {
       seconds += dt * .001;
-      current = mix(current, destination, 1 - Math.exp(-dt / 76));
+      // Limit the rate through the particle morphs independently of wheel or swipe speed.
+      // Move faster near the endpoints, where the shapes have already settled.
+      const delta = destination - current;
+      const leg = stops[1];
+      const fromRest = Math.abs(current - Math.round(current / leg) * leg);
+      const rate = mix(.00046, .00018, ramp(.024, .084, fromRest));
+      const catchUp = 1 + 5 * ramp(leg, leg * 1.7, Math.abs(delta));
+      const step = Math.min(Math.abs(delta) * (1 - Math.exp(-dt / 105)), rate * dt * catchUp);
+      current += Math.sign(delta) * step;
       if (Math.abs(current - destination) < .0001) current = destination;
       const follow = pointer.on && !pointer.touch;
       const damp = 1 - Math.exp(-dt / 160);
@@ -777,7 +789,7 @@
     const pose = reviewPose(current);
     const point = drawPoints(current, pose);
     tooltip(drawLabels(current, point, pose));
-    const tracing = (active === 1 && seconds - entered < .8) || (active === 2 && seconds - entered < 1.5);
+    const tracing = active === 2 && seconds - entered < 1.5;
     if (!reduced.matches && (current !== destination || active === 0 || tracing)) kick();
     else lastTime = 0;
   }
@@ -786,21 +798,23 @@
   }
   function progressNow() {
     if (!span) return stops[Math.max(0, active)];
-    // Follow the gesture on both sides of a cut. The existing interpolation
-    // carries the words through the cut even if the reader stops right there.
+    // Give the gesture a little travel on either side of the threshold. If the
+    // reader stops there, finish on a complete shape, never a half-formed cloud.
     const raw = clamp((scrollY - top) / span);
     const i = Math.min(2, Math.floor(raw / stops[1]));
     const t = clamp((raw - stops[i]) / stops[1]);
-    return mix(stops[i], stops[i + 1], .52 * ramp(.05, .95, t) + (t < .5 ? 0 : .48));
+    return t < .5 ? stops[i] + (i === 0 ? .09 : .052) * ramp(0, .5, t)
+      : stops[i + 1] - .032 * ramp(1, .5, t);
   }
   function resize(force = false) {
+    const initial = !W;
     if (force || W !== stage.clientWidth || H !== stage.clientHeight || compact.matches !== mobile) {
       layout();
-      if (!reduced.matches) active = -1;
     }
     top = hero.getBoundingClientRect().top + scrollY;
     span = reduced.matches ? 0 : Math.max(0, hero.offsetHeight - stage.offsetHeight);
-    destination = current = progressNow();
+    destination = progressNow();
+    if (initial || reduced.matches || !visible) current = destination;
     pointer.on = false;
     kick();
   }
