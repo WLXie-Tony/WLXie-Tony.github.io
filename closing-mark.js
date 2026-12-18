@@ -1,11 +1,19 @@
 (() => {
   const canvas = document.getElementById('closing-mark');
   const ctx = canvas?.getContext('2d');
-  if (!ctx) return;
+  const mark = document.querySelector('.brand svg');
+  const letter = mark?.querySelector('path');
+  const signal = mark?.querySelector('circle');
+  if (!ctx || !letter || !signal) return;
+
+  const centre = mark.viewBox.baseVal.width / 2;
+  const cx = signal.cx.baseVal.value - centre;
+  const cy = signal.cy.baseVal.value - centre;
+  const radius = signal.r.baseVal.value;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const pointer = { x: 0, y: 0, strength: 0, active: false };
-  let width, height, scale, layers, glow;
+  let width, height, scale, layers, glow, mask;
   let visible = !('IntersectionObserver' in window);
   let elapsed = 0, last = 0, frame = 0;
   const settle = 5200;
@@ -50,37 +58,32 @@
       }
     }
 
-    // Offset both sides of the SVG path along its miter normals.
-    const path = [[8, 17], [19, 48], [32, 23], [45, 48], [56, 17]];
-    const edges = path.slice(1).map(([x, y], i) => {
-      const dx = x - path[i][0], dy = y - path[i][1];
-      const length = Math.hypot(dx, dy);
-      return { x: -dy / length, y: dx / length, length };
-    });
-    const normals = path.map((_, i) => {
-      const a = edges[i - 1] || edges[i], b = edges[i] || a;
-      const k = 1 + a.x * b.x + a.y * b.y;
-      return [(a.x + b.x) / k, (a.y + b.y) / k];
-    });
-    edges.forEach(({ length }, i) => {
-      for (let j = 0; j < length * 46; j++) {
-        const t = random();
-        const spread = random() < .81 ? (random() - .5) * 3.5 + .18 * normal() : normal() * 2.8;
-        const at = axis => {
-          const a = path[i][axis] + spread * normals[i][axis];
-          const b = path[i + 1][axis] + spread * normals[i + 1][axis];
-          return a + (b - a) * t;
-        };
-        const light = Math.abs(spread) > 2 ? 1 : 3;
-        add(at(0) - 32, at(1) - 30, .13 + .23 * random(), light + Math.floor(random() * 3), 1);
-      }
-    });
-    for (let i = 0; i < 400; i++) {
-      const a = random() * 6.283;
-      const r = 2.5 * Math.sqrt(random()) + (random() < .14 ? normal() * 1.8 : 0);
-      add(Math.cos(a) * r, Math.sin(a) * r - 18, .18 + .2 * random(), r > 2.5 ? 6 : 7, .7);
+    // Sample the masthead's actual outline once, independent of screen density.
+    const density = 4;
+    const side = 2 * centre * density;
+    if (!mask) {
+      const stamp = document.createElement('canvas');
+      stamp.width = stamp.height = side;
+      const ink = stamp.getContext('2d', { willReadFrequently: true });
+      ink.scale(density, density);
+      ink.fill(new Path2D(letter.getAttribute('d')));
+      mask = ink.getImageData(0, 0, side, side).data;
     }
-    glow = ctx.createRadialGradient(0, -18, 0, 0, -18, 10);
+    for (let i = 0; i < side * side; i++) {
+      if (mask[i * 4 + 3] < 128) continue;
+      const x = (i % side + random()) / density - centre;
+      const y = (Math.floor(i / side) + random()) / density - centre;
+      add(x, y, .12 + .23 * random(), 3 + Math.floor(random() * 3), 1);
+      if (random() < .14) {
+        add(x + normal() * 2, y + normal() * 2, .1 + .17 * random(), 1, .8);
+      }
+    }
+    for (let i = 0; i < Math.PI * radius ** 2 * 22; i++) {
+      const a = random() * 6.283;
+      const r = radius * Math.sqrt(random()) + (random() < .14 ? normal() * 1.8 : 0);
+      add(cx + Math.cos(a) * r, cy + Math.sin(a) * r, .18 + .2 * random(), r > radius ? 6 : 7, .7);
+    }
+    glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 10);
     glow.addColorStop(0, 'rgba(255,91,48,.32)');
     glow.addColorStop(1, 'rgba(255,91,48,0)');
   }
@@ -104,7 +107,16 @@
     ctx.clearRect(-width / scale / 2, -height / scale / 2, width / scale, height / scale);
     ctx.fillStyle = glow;
     ctx.globalAlpha = ease(clamp(gather - .45));
-    ctx.fillRect(-10, -28, 20, 20);
+    ctx.fillRect(cx - 10, cy - 10, 20, 20);
+    const pulse = clamp((elapsed - 1560) / 1300);
+    if (pulse > 0 && pulse < 1) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 5.5 * pulse, 0, Math.PI * 2);
+      ctx.lineWidth = .18;
+      ctx.strokeStyle = '#ff5b30';
+      ctx.globalAlpha = .65 * (1 - pulse);
+      ctx.stroke();
+    }
     const opacity = [.12, .22, .32, .52, .75, 1, .45, 1];
     layers.forEach((points, layer) => {
       ctx.globalAlpha = opacity[layer] * ease(clamp(elapsed / 420));
@@ -143,7 +155,7 @@
     const dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    scale = Math.min(width / 78, height / 60);
+    scale = Math.min(width / 78, height / 64);
     ctx.setTransform(scale * dpr, 0, 0, scale * dpr, canvas.width / 2, canvas.height / 2);
     layers = null;
     wake();

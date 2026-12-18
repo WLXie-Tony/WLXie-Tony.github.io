@@ -48,20 +48,6 @@
   select.addEventListener('change', updateChart);
   updateChart();
 
-  const periods = document.querySelectorAll('.time-buttons button');
-  const descriptions = document.querySelectorAll('.policy figcaption p');
-  const years = document.querySelectorAll('.years span');
-  periods.forEach((button, index) => button.addEventListener('click', () => {
-    years.forEach(year => {
-      const period = Math.sign(Number(year.textContent) - 2018) + 1;
-      year.classList.toggle('active', period === index);
-    });
-    periods.forEach((item, i) => {
-      item.setAttribute('aria-pressed', i === index);
-      descriptions[i].hidden = i !== index;
-    });
-  }));
-
   const toggle = document.querySelector('.nav-toggle');
   const header = document.querySelector('.site-header');
   function menu(open) {
@@ -104,7 +90,24 @@
   // Each study uses native scrolling. A short screen gets the complete, unpinned spread.
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const stacked = matchMedia('(max-width: 760px)');
+  const questionBlock = document.getElementById('interests');
+  const heroRule = document.querySelector('.hero-progress-line');
+  const story = document.querySelector('.policy-path');
   const clamp = v => Math.min(1, Math.max(0, v));
+  const count = document.getElementById('review-count');
+  const fullCount = Number(count.textContent.replaceAll(',', ''));
+  const formatCount = new Intl.NumberFormat('en-US');
+  let counted = false;
+  function revealCount() {
+    counted = true;
+    const start = performance.now();
+    function tick(now) {
+      const t = reduce.matches ? 1 : clamp((now - start) / 1080);
+      count.textContent = formatCount.format(Math.round(fullCount * (1 - (1 - t) ** 4)));
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
   function phase(from, to, position) {
     const t = clamp((position - from) / (to - from));
     return t * t * (3 - 2 * t);
@@ -113,11 +116,10 @@
     const scene = track.querySelector('.scene');
     const copy = track.querySelector('.study-copy');
     const button = track.querySelector('.scene-next');
-    const chart = track.nextElementSibling.querySelector('.chart, .years');
-    const chapter = { track, scene, copy, button, chart };
+    const chapter = { track, scene, copy, button };
     button.addEventListener('click', () => {
       const top = track.getBoundingClientRect().top + scrollY - header.offsetHeight + 1;
-      window.scrollTo({ top: top + chapter.distance * .96, behavior: 'smooth' });
+      window.scrollTo({ top: top + chapter.distance * .98, behavior: 'smooth' });
     });
     return chapter;
   });
@@ -131,13 +133,9 @@
       }
       chapter.distance = track.offsetHeight - scene.offsetHeight;
       chapter.last = null;
-      chapter.grow = null;
       copy.inert = false;
       chapter.button.inert = false;
-      if (!chapter.distance) {
-        scene.removeAttribute('style');
-        chapter.chart.style.removeProperty('--grow');
-      }
+      if (!chapter.distance) scene.removeAttribute('style');
     }
     paintStudies();
   }
@@ -146,37 +144,45 @@
   function paintStudies() {
     studyFrame = 0;
     const start = header.offsetHeight - 1;
+    // Let the hero's progress line recede as the questions enter.
+    const entry = questionBlock.getBoundingClientRect().top;
+    heroRule.style.opacity = reduce.matches ? 1 : phase(.53, 1, entry / innerHeight);
+    const pathBounds = story.getBoundingClientRect();
+    const journey = stacked.matches
+      ? phase(innerHeight * .78, innerHeight * .65 - pathBounds.height, pathBounds.top)
+      : phase(innerHeight * .98, innerHeight * .25, pathBounds.top);
+    story.style.setProperty('--journey', reduce.matches ? 1 : journey.toFixed(3));
     for (const chapter of chapters) {
-      const { track, scene, copy, button, distance, chart } = chapter;
+      const { track, scene, copy, button, distance } = chapter;
       if (!distance) continue;
       const position = start - track.getBoundingClientRect().top;
       const p = clamp(position / distance);
+      if (!counted && chapter === chapters[0] && p > .25) {
+        if (p < .79) revealCount();
+        else counted = true;
+      }
       // Drift the image as it enters; at the pin it fills the entire viewport.
       const enter = phase(-scene.offsetHeight, 0, position);
-      const grow = phase(innerHeight * .94, innerHeight * .63, chart.getBoundingClientRect().top);
-      if (chapter.grow !== grow) {
-        chart.style.setProperty('--grow', grow.toFixed(4));
-        chapter.grow = grow;
-      }
       if (chapter.last === p && chapter.enter === enter) continue;
       chapter.last = p;
       chapter.enter = enter;
       const exit = phase(.05, .34, p);
-      const fold = phase(.17, .79, p);
+      const fold = phase(.17, .64, p);
       const values = {
         progress: p, exit, fold,
         title: (1 - exit) * phase(0, .71, enter),
         zoom: 1 + .22 * (1 - enter) + .18 * exit - .17 * fold,
         glow: .25 + .75 * Math.sin(p * Math.PI),
         stat: phase(.22, .43, p),
-        copy: phase(.56, .8, p),
-        detail: phase(.66, .9, p)
+        copy: phase(.455, .65, p),
+        detail: phase(.54, .76, p),
+        highlight: phase(.66, .89, p)
       };
       for (const [key, value] of Object.entries(values)) {
         scene.style.setProperty('--' + key, value.toFixed(4));
       }
       button.inert = p > .25;
-      copy.inert = p < .75;
+      copy.inert = p < .65;
     }
   }
   addEventListener('scroll', () => {
@@ -184,7 +190,9 @@
   }, { passive: true });
   addEventListener('resize', layoutStudies);
   reduce.addEventListener('change', layoutStudies);
-  document.querySelectorAll('.topics details').forEach(item => item.addEventListener('toggle', paintStudies));
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(paintStudies).observe(document.querySelector('.topics'));
+  }
   layoutStudies();
   document.fonts.ready.then(layoutStudies);
 
@@ -197,7 +205,7 @@
         }
       }
     }, { rootMargin: '0px 0px -4%' });
-    document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+    document.querySelectorAll('.reveal, .chart').forEach(el => reveal.observe(el));
     document.documentElement.classList.add('js');
   }
 

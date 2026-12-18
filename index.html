@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="site.css">
   <script defer src="site.js"></script>
   <script defer src="hero.js"></script>
+  <script defer src="research.js"></script>
+  <script defer src="globe.js"></script>
   <script defer src="closing-mark.js"></script>
 </head>
 <body>
@@ -25,14 +27,14 @@
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="Wenlan Xie, back to top">
         <svg viewBox="0 0 64 64" width="42" height="42" aria-hidden="true">
-          <path d="M8 17 19 48 32 23 45 48 56 17" fill="none" stroke="currentColor" stroke-width="3.5"/>
-          <circle cx="32" cy="12" r="3.2" fill="#ff5b30"/>
+          <path fill="currentColor" d="M9 16H19C31 16 40 54 54 54V56H44C32 56 23 18 9 18Z M9 56C23 47 37 31 47 16H55C42 31 28 47 14 56Z"/>
+          <circle cx="32" cy="10" r="4.5" fill="#ff5b30"/>
         </svg>
         Wenlan Xie
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation"><span></span><span></span></button>
       <nav id="site-nav" class="site-nav" aria-label="Main">
-        <a href="#about">About</a><a href="#research">Research</a><a href="#pubs">Publications</a><a href="#contact">Contact</a>
+        <a href="#research">Research</a><a href="#pubs">Publications</a><a href="#about">About</a><a href="#contact">Contact</a>
       </nav>
     </div>
   </header>
@@ -45,7 +47,6 @@
         <div class="hero-copy">
           <div class="container">
             <div class="act act-0">
-              <p class="eyebrow">Economics <span class="sep">/</span> University of Chicago</p>
               <h1 id="hero-title"><span>Finding</span> <span><em>signal</em> in the</span> <span>noise.</span></h1>
               <p class="lead">I look for clues to customer behavior in the unstructured text of online reviews.</p>
               <a class="explore" href="#research"><span aria-hidden="true">↓</span> Explore research</a>
@@ -87,155 +88,219 @@
       </div>
     </section>
 
-    <section class="light section" id="about" aria-labelledby="about-title">
-      <div class="container">
-        <div class="about-layout">
-          <div class="reveal">
-            <p class="eyebrow"><span>01</span> About</p>
-            <h2 id="about-title">Wenlan <em>Xie.</em></h2>
-          </div>
-          <div class="bio reveal">
-            <p class="standfirst">I study economics at the University of Chicago.</p>
-            <p>I’m interested in what online reviews reveal about customer retention. I use language models and econometrics to study how people describe their experiences and what they do next.</p>
-            <p>My published work explores investor attention and corporate disclosure.</p>
-            <dl class="education">
-              <div><dt>Economics</dt><dd>University of Chicago</dd></div>
-              <div><dt>M.Com</dt><dd>University of Sydney <span>Data Analytics</span></dd></div>
-              <div><dt>B.Com</dt><dd>University of Canterbury</dd></div>
-            </dl>
-          </div>
-        </div>
-
-        <div class="questions reveal" id="interests">
-          <div>
-            <p class="eyebrow">Current interests</p>
-            <h3>Questions I’m <em>asking.</em></h3>
-          </div>
-          <div class="topics">
-            <details open name="interests">
-              <summary>Online review analysis</summary>
-              <p>Two guests give the same hotel four stars. One praises the staff, the other the location. What does each review tell us that the rating leaves out?</p>
-            </details>
-            <details name="interests">
-              <summary>Customer retention</summary>
-              <p>Which phrases in a first-time customer’s review help predict a second purchase? I’m interested in how a firm’s response to a complaint changes the chances of a return visit.</p>
-            </details>
-            <details name="interests">
-              <summary>Language models &amp; sentiment</summary>
-              <p>How well do language models read sarcasm or mixed feelings? I want to know when human readers and models disagree, and how those disagreements change our estimates.</p>
-            </details>
-            <details name="interests">
-              <summary>Attention &amp; financial markets</summary>
-              <p>When a film captures the public’s attention, do investors respond differently to financial news? What can trading volume tell us about this shift?</p>
-            </details>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <section id="research" aria-labelledby="research-title">
       <h2 id="research-title" class="sr-only">Research</h2>
-        <article class="study" aria-labelledby="reels-title">
-          <div class="sequence">
-            <div class="scene">
-              <div class="still">
+      <section class="questions container section" id="interests" aria-labelledby="questions-title">
+        <div class="question-heading">
+          <p class="eyebrow reveal"><span>01</span> Research interests</p>
+          <h3 class="reveal" id="questions-title">Questions<br>I’m <em>asking.</em></h3>
+          <canvas id="question-wave" aria-hidden="true"></canvas>
+        </div>
+        <div class="topics">
+          <details open name="interests" class="reveal">
+            <summary>Customer retention</summary>
+            <p>When a diner writes “Won’t be back,” can a thoughtful reply from the restaurant change their mind?</p>
+          </details>
+          <details name="interests" class="reveal">
+            <summary>Online review analysis</summary>
+            <p>Two guests give a hotel four stars. One praises the staff, the other the location. Which details tell me more about what each guest values?</p>
+          </details>
+          <details name="interests" class="reveal">
+            <summary>Language models &amp; sentiment</summary>
+            <p>How well do language models pick up sarcasm or mixed feelings? When a model and a reader disagree, how much does that change the results?</p>
+          </details>
+          <details name="interests" class="reveal">
+            <summary>Attention &amp; financial markets</summary>
+            <p>When a film captures the public’s attention, do investors pay less attention to financial news? I look for clues in trading activity.</p>
+          </details>
+          <a class="text-link reveal" href="#studies">Explore the studies <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
+      <article class="study" id="studies" aria-labelledby="reels-title">
+        <div class="sequence">
+          <div class="scene">
+            <div class="still cinema">
+              <div class="projection">
                 <img src="images/cinema-after-hours.webp" width="1120" height="1400" alt="">
-                <div class="stat"><strong>247,850</strong><span class="micro">Film reviews · 2000–2024</span></div>
+                <canvas id="projector" aria-hidden="true"></canvas>
               </div>
-              <div class="scene-intro">
-                <p class="eyebrow">Research 01 / 02</p>
-                <h3 id="reels-title">Reading Between<br><em>the Reels</em></h3>
-                <p>What do moviegoers have to do with the stock market?</p>
-              </div>
-              <button class="scene-next" type="button">Explore study <span aria-hidden="true">↓</span></button>
-              <div class="study-copy">
-                <p class="eyebrow"><span>01</span> Investor attention</p>
-                <h4>When attention <em>shifts.</em></h4>
-                <p>We used nearly 248,000 film reviews to measure daily sentiment and compared it with market returns.</p>
-                <p>More positive reviews were associated with lower market excess returns for two to three days. The relationship was stronger in bear markets.</p>
-                <div class="links">
-                  <a class="text-link" href="https://doi.org/10.1002/ijfe.70129">Read paper <span>↗</span></a>
-                  <a class="text-link" href="https://github.com/WLXie-Tony/Movie_Review_Analysis">Data &amp; code <span>↗</span></a>
-                </div>
-              </div>
-              <div class="scene-track" aria-hidden="true"></div>
+              <div class="stat" aria-hidden="true"><strong id="review-count">247,850</strong><span class="micro">Film reviews · 2000–2024</span></div>
             </div>
+            <div class="scene-intro">
+              <p class="eyebrow">Study 01 / 02</p>
+              <h3 id="reels-title">Reading Between<br><em>the Reels</em></h3>
+              <p>What do moviegoers have to do with the stock market?</p>
+            </div>
+            <button class="scene-next" type="button">Explore study <span aria-hidden="true">↓</span></button>
+            <div class="study-copy">
+              <p class="eyebrow"><span>01</span> Investor attention</p>
+              <h4>Upbeat reviews.<br><em>Lower returns.</em></h4>
+              <p><span class="film-sample">I analyzed 247,850 film reviews from 2000 to 2024. </span>I compared the tone of each day’s reviews with stock market returns and trading volume.</p>
+              <p>On days with more positive reviews, investors tended to trade less. The link between upbeat reviews and lower excess returns lasted <strong>two to three days</strong> and was stronger in bear markets.</p>
+              <div class="links">
+                <a class="text-link" href="https://doi.org/10.1002/ijfe.70129">Read paper <span>↗</span></a>
+                <a class="text-link" href="https://github.com/WLXie-Tony/Movie_Review_Analysis">Data &amp; code <span>↗</span></a>
+              </div>
+            </div>
+            <div class="scene-track" aria-hidden="true"></div>
           </div>
+        </div>
 
-          <div class="experiment container" id="scores">
-            <div class="experiment-copy">
-              <p class="eyebrow">Figure 01 <span class="sep">/</span> Replication sample</p>
-              <h4>How did each film <em>score?</em></h4>
-              <p>Explore 1,200 IMDb reviews across 13 films. Each score describes the tone of the review, from 1 (negative) to 10 (positive). Select a film to see how the scores vary.</p>
-              <a class="text-link" href="https://github.com/WLXie-Tony/Movie_Review_Analysis/blob/08eba91ad3511d03541c79153bfa994efc37590b/notebooks/01_sentiment_pipeline.ipynb">Scoring notebook <span>↗</span></a>
-            </div>
-            <figure class="chart" aria-label="Review sentiment distribution by film">
-              <div class="toolbar">
-                <label for="review-film" class="micro">Film</label>
-                <select id="review-film"><option value="">All 13 films</option></select>
-              </div>
-              <div class="axis-label micro">Number of reviews</div>
-              <ol id="score-bars" aria-label="Number of reviews for each sentiment score"></ol>
-              <div class="axis-label micro">Sentiment score</div>
-              <figcaption>
-                <span id="review-summary" aria-live="polite"></span>
-                <a href="https://github.com/WLXie-Tony/Movie_Review_Analysis/blob/08eba91ad3511d03541c79153bfa994efc37590b/data/processed/movie_reviews_analysis_0_1200.xlsx">Source data ↗</a>
-              </figcaption>
-              <noscript>In this sample, 9 was the most common sentiment score, with 310 reviews.</noscript>
-            </figure>
+        <div class="experiment container" id="scores">
+          <div class="experiment-copy reveal">
+            <p class="eyebrow">Figure 01 <span class="sep">/</span> Review sample</p>
+            <h4>How positive were the <em>reviews?</em></h4>
+            <p>Try a sample of 1,200 IMDb reviews from 13 films. Each review gets a score from 1 (negative) to 10 (positive). Pick a film to see where its reviews fall.</p>
+            <a class="text-link" href="https://github.com/WLXie-Tony/Movie_Review_Analysis/blob/08eba91ad3511d03541c79153bfa994efc37590b/notebooks/01_sentiment_pipeline.ipynb">Scoring notebook <span>↗</span></a>
           </div>
-        </article>
+          <figure class="chart" aria-label="Review sentiment distribution by film">
+            <div class="toolbar">
+              <label for="review-film" class="micro">Film</label>
+              <select id="review-film"><option value="">All 13 films</option></select>
+            </div>
+            <div class="axis-label micro">Number of reviews</div>
+            <ol id="score-bars" aria-label="Number of reviews for each sentiment score"></ol>
+            <div class="axis-label micro">Sentiment score</div>
+            <figcaption>
+              <span id="review-summary" aria-live="polite"></span>
+              <a href="https://github.com/WLXie-Tony/Movie_Review_Analysis/blob/08eba91ad3511d03541c79153bfa994efc37590b/data/processed/movie_reviews_analysis_0_1200.xlsx">Source data ↗</a>
+            </figcaption>
+            <noscript>In this sample, 9 was the most common sentiment score, with 310 reviews.</noscript>
+          </figure>
+        </div>
+      </article>
 
-        <article class="study" aria-labelledby="policy-title">
-          <div class="sequence reverse">
-            <div class="scene">
-              <div class="still">
-                <img src="images/green-engraving.webp" width="1110" height="740" loading="lazy" alt="">
-                <div class="stat"><strong>June <em>2018</em></strong><span class="micro">Green collateral expansion</span></div>
-              </div>
-              <div class="scene-intro">
-                <p class="eyebrow">Research 02 / 02</p>
-                <h3 id="policy-title">Green credit<br><em>and disclosure</em></h3>
-                <p>Can central bank policy change what firms tell the public about their environmental impact?</p>
-              </div>
-              <button class="scene-next" type="button">Explore study <span aria-hidden="true">↓</span></button>
-              <div class="study-copy">
-                <p class="eyebrow"><span>02</span> Environmental finance</p>
-                <h4>What firms <em>reveal.</em></h4>
-                <p>In 2018, China’s central bank expanded the assets banks could pledge as collateral. We followed listed firms across this change.</p>
-                <p>Firms with potential green credit projects subsequently disclosed more environmental information relative to other listed firms.</p>
-                <a class="text-link" href="https://doi.org/10.1080/01559982.2026.2707445">Read paper <span>↗</span></a>
-              </div>
-              <div class="scene-track" aria-hidden="true"></div>
+      <article class="study" aria-labelledby="policy-title">
+        <div class="sequence reverse">
+          <div class="scene">
+            <div class="still">
+              <img src="images/green-engraving.webp" width="1110" height="740" loading="lazy" alt="">
+              <div class="stat"><strong>June <em>2018</em></strong><span class="micro">Green lending rules change</span></div>
             </div>
+            <div class="scene-intro">
+              <p class="eyebrow">Study 02 / 02</p>
+              <h3 id="policy-title">Green credit<br><em>and disclosure</em></h3>
+              <p>Can central bank policy change what firms tell the public about their environmental impact?</p>
+            </div>
+            <button class="scene-next" type="button">Explore study <span aria-hidden="true">↓</span></button>
+            <div class="study-copy">
+              <p class="eyebrow"><span>02</span> Environmental finance</p>
+              <h4>A new role for<br><em>green loans.</em></h4>
+              <p>In June 2018, China’s central bank began accepting certain green loans and bonds as collateral. Banks could use them to borrow from the central bank.</p>
+              <p>I found a larger increase in <strong>environmental reporting</strong> among companies whose projects could qualify for green loans.</p>
+              <a class="text-link" href="https://doi.org/10.1080/01559982.2026.2707445">Read paper <span>↗</span></a>
+            </div>
+            <div class="scene-track" aria-hidden="true"></div>
           </div>
+        </div>
 
-          <div class="experiment container">
-            <div class="experiment-copy">
-              <p class="eyebrow">Figure 02 <span class="sep">/</span> Research design</p>
-              <h4>What changed in <em>2018?</em></h4>
-              <p>We used a difference-in-differences design to compare changes in disclosure across two groups of firms before and after the policy.</p>
+        <section class="policy container" id="comparison" aria-labelledby="comparison-title">
+          <header class="policy-heading reveal">
+            <div>
+              <p class="eyebrow">Figure 02 <span class="sep">/</span> Green credit</p>
+              <h4 id="comparison-title">Who reported <em>more?</em></h4>
             </div>
-            <figure class="policy" aria-label="Policy timeline, 2015 to 2020">
-              <div class="years" aria-hidden="true"><span>2015</span><span>2016</span><span>2017</span><span class="active">2018</span><span>2019</span><span>2020</span></div>
-              <div class="time-buttons" aria-label="Study period" role="group">
-                <button type="button" aria-pressed="false">Before</button>
-                <button type="button" aria-pressed="true">June 2018</button>
-                <button type="button" aria-pressed="false">After</button>
+            <p>I compared how much companies told the public about their environmental impact before and after the rule change.</p>
+          </header>
+          <ol class="policy-path">
+            <li class="reveal">
+              <div class="engraving">
+                <svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
+                  <defs>
+                    <pattern id="glass" width="6" height="7" patternUnits="userSpaceOnUse">
+                      <path d="M1 1H4V4H1Z" fill="currentColor" opacity=".45" stroke="none"/>
+                    </pattern>
+                    <pattern id="engrave" width="3" height="3" patternUnits="userSpaceOnUse">
+                      <path d="M0 0V3" stroke="currentColor" opacity=".44"/>
+                    </pattern>
+                    <g id="office">
+                      <path d="M0 0V-80L26-91 44-81V0Z" fill="#0f1a16"/>
+                      <path d="M0 0V-80L26-91V0Z" fill="url(#glass)"/>
+                      <path d="M26-91 44-81V0H26Z" fill="url(#engrave)"/>
+                      <path d="M6-82V-89L25-97 37-90V-85M16-93V-104"/>
+                    </g>
+                  </defs>
+                  <g class="etch-muted">
+                    <use href="#office" transform="translate(60 137) scale(.69 .56)"/>
+                    <use href="#office" transform="translate(78 137) scale(1.06 .95)"/>
+                    <use href="#office" transform="translate(110 137) scale(.8 .48)"/>
+                  </g>
+                  <g class="etch-pop">
+                    <use href="#office" transform="translate(256 137) scale(-.78 .65)"/>
+                    <use href="#office" transform="translate(233 137) scale(-1.1 1.08)"/>
+                    <use href="#office" transform="translate(205 137) scale(-.72 .5)"/>
+                  </g>
+                  <path class="draw" pathLength="1" d="M34 137H285M50 142H133M190 142H264"/>
+                  <path stroke-dasharray="2 5" opacity=".6" d="M160 21V148"/>
+                </svg>
               </div>
-              <figcaption aria-live="polite">
-                <p hidden>We tracked firms listed in Shanghai and Shenzhen from 2015, using the earlier years to compare disclosure trends before the expansion.</p>
-                <p>China’s central bank began accepting eligible green loans and green financial bonds as collateral under its medium-term lending facility.</p>
-                <p hidden>We followed disclosure through 2020. The increase was particularly pronounced among non-state-owned firms and firms that had previously disclosed less.</p>
-              </figcaption>
-            </figure>
-          </div>
-        </article>
+              <span class="micro">2015 – 2017</span>
+              <h5>Two groups of firms</h5>
+              <p>I compared listed companies in Shanghai and Shenzhen. One group had projects that could qualify for green loans. The other did not.</p>
+            </li>
+            <li class="reveal">
+              <div class="engraving">
+                <svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
+                  <defs>
+                    <g id="column">
+                      <path d="M-9 0H9L6 5H-6ZM-6 6H6V54H-6ZM-6 55H6L9 60H-9Z" fill="url(#engrave)"/>
+                      <path opacity=".55" d="M-3 8V52M2 8V52"/>
+                    </g>
+                  </defs>
+                  <g class="etch-muted">
+                    <path d="M74 61H246V66H74ZM80 126H240V131H80ZM73 132H247V137H73Z" fill="url(#engrave)"/>
+                    <use href="#column" x="94" y="66"/><use href="#column" x="120" y="66"/>
+                    <use href="#column" x="146" y="66"/><use href="#column" x="174" y="66"/>
+                    <use href="#column" x="200" y="66"/><use href="#column" x="226" y="66"/>
+                  </g>
+                  <path d="M84 54L160 22 236 54Z" fill="url(#engrave)"/>
+                  <path class="draw" pathLength="1" d="M47 137H273M70 59 160 15 250 59Z"/>
+                  <g class="etch-pop">
+                    <circle cx="160" cy="42" r="9" fill="#172a20"/>
+                    <circle cx="160" cy="42" r="3.5" fill="currentColor"/>
+                  </g>
+                </svg>
+              </div>
+              <span class="micro">June 2018</span>
+              <h5>A change in lending rules</h5>
+              <p>China’s central bank let banks pledge certain green loans and bonds when borrowing from it.</p>
+            </li>
+            <li class="reveal">
+              <div class="engraving">
+                <svg viewBox="0 0 320 160" aria-hidden="true" focusable="false">
+                  <g class="etch-muted">
+                    <path d="M105 132 84 39 156 23 182 132Z" fill="url(#engrave)"/>
+                    <path d="M111 135 99 27 185 16 201 135Z" fill="#0d1512"/>
+                    <path d="M111 135 99 27 185 16 201 135Z" fill="url(#engrave)"/>
+                  </g>
+                  <path d="M118 137V20H192L210 38V137Z" fill="#101c18"/>
+                  <path d="M192 20V38H210M132 47H164M132 53H151M132 94H179M132 101H169M132 108H176M132 115H165"/>
+                  <g class="etch-pop">
+                    <path d="M176 114C168 79 200 58 247 54C231 87 226 116 176 114Z" fill="#132c20"/>
+                    <path d="M176 114C168 79 200 58 247 54C231 87 226 116 176 114Z" fill="url(#engrave)"/>
+                    <path class="draw" pathLength="1" d="M164 128Q202 82 247 54M193 98 196 78M193 98 215 96M209 83 215 69"/>
+                  </g>
+                  <path class="draw" pathLength="1" d="M76 137H246M118 137V20H192L210 38V75"/>
+                </svg>
+              </div>
+              <span class="micro">2019 – 2020</span>
+              <h5>More public disclosure</h5>
+              <p>Reporting increased more among firms with potential green projects. The difference was especially clear among firms that had shared little before.</p>
+            </li>
+          </ol>
+          <details class="method reveal">
+            <summary>How I compared the two groups</summary>
+            <p>I first measured how much reporting changed within each group. I then compared those two changes. Economists call this approach <strong>difference-in-differences</strong>.</p>
+            <p>The increase was also particularly pronounced among non-state-owned firms.</p>
+          </details>
+        </section>
+      </article>
     </section>
 
     <section class="section" id="pubs" aria-labelledby="pubs-title">
       <div class="container">
-        <p class="eyebrow reveal"><span>03</span> Publications</p>
+        <p class="eyebrow reveal"><span>02</span> Publications</p>
         <div class="publication-heading reveal">
           <h2 id="pubs-title">Selected <em>work.</em></h2>
           <a class="text-link" href="https://scholar.google.com/citations?user=c6KbPykAAAAJ">Full record on Google Scholar <span>↗</span></a>
@@ -250,7 +315,7 @@
               <div class="paper-actions">
                 <details>
                   <summary>Summary</summary>
-                  <p>We constructed daily sentiment measures from approximately 247,850 movie reviews and validated the scores against human judgments. The negative association between sentiment and excess market returns lasted two to three days. Lower trading volume on more upbeat days is consistent with a shift in investor attention.</p>
+                  <p>I used 247,850 film reviews to measure daily sentiment and checked the scores against human judgments. The negative association between sentiment and excess market returns lasted two to three days. Lower trading volume on more upbeat days is consistent with a shift in investor attention.</p>
                 </details>
                 <button type="button" data-copy="reels">Copy BibTeX</button>
                 <a href="https://github.com/WLXie-Tony/Movie_Review_Analysis">Data &amp; code ↗</a>
@@ -266,13 +331,42 @@
               <div class="paper-actions">
                 <details>
                   <summary>Summary</summary>
-                  <p>We examined the 2018 expansion of eligible collateral in China’s medium-term lending facility. Using listed firms from 2015 to 2020, we found that environmental disclosure increased more among firms with potential green credit projects. We also examined how financing and investment could explain the change.</p>
+                  <p>I studied the 2018 expansion of eligible collateral in China’s medium-term lending facility. Comparing listed firms from 2015 to 2020, I found that environmental disclosure increased more among firms with potential green credit projects. The paper also examines the role of financing and investment.</p>
                 </details>
                 <button type="button" data-copy="green">Copy BibTeX</button>
               </div>
             </div>
           </li>
         </ol>
+      </div>
+    </section>
+
+    <section class="light section" id="about" aria-labelledby="about-title">
+      <div class="container about-layout">
+        <div class="identity">
+          <p class="eyebrow reveal"><span>03</span> About</p>
+          <h2 id="about-title" class="reveal"><span>Wenlan</span> <em>Xie.</em></h2>
+          <canvas id="academic-globe" aria-hidden="true"></canvas>
+        </div>
+        <div class="bio">
+          <p class="standfirst reveal">I study economics at the University of Chicago.</p>
+          <p class="reveal">I’m interested in the gap between what people say and what they do. I use language models and econometrics to study whether the words in a review can help predict a customer’s next purchase.</p>
+          <p class="reveal">My published work looks at investor attention and how companies report their environmental impact.</p>
+          <div class="education" role="group" aria-label="Education locations">
+            <button class="reveal" type="button" data-city="chicago" aria-pressed="true">
+              <span class="micro">Economics</span>
+              <span>University of Chicago</span>
+            </button>
+            <button class="reveal" type="button" data-city="sydney" aria-pressed="false">
+              <span class="micro">M.Com</span>
+              <span>University of Sydney <small>Data Analytics</small></span>
+            </button>
+            <button class="reveal" type="button" data-city="christchurch" aria-pressed="false">
+              <span class="micro">B.Com</span>
+              <span>University of Canterbury<span class="sr-only">, Christchurch</span></span>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
