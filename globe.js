@@ -1,5 +1,5 @@
 // Places in the About section. No online map tiles or location services.
-(() => {
+const profileGlobe = (() => {
   const canvas = document.getElementById('academic-globe');
   const ctx = canvas?.getContext('2d');
   const switcher = document.querySelector('.background-switcher');
@@ -94,7 +94,11 @@
   const map = base.getContext('2d');
   let w, h, radius, markers, labels;
   let { view, city } = switcher.dataset;
-  let current = [-182, 34], start = current;
+  let current = [-202, 36], start = current;
+  const aim = [0, 0], tilt = [0, 0];
+  // The closing animation starts from the projected land, including the live camera tilt.
+  const grains = new Float32Array(land.length * 3);
+  let grainCount = 0;
   let elapsed = 0, duration = 1100, frame = 0, last = 0;
   let entering = false;
   let visible = !('IntersectionObserver' in window);
@@ -106,7 +110,7 @@
 
   // Orthographic projection. Cache the land and grid once the camera settles.
   function globe() {
-    const lon = current[0] * rad, lat = current[1] * rad;
+    const lon = (current[0] + tilt[0]) * rad, lat = (current[1] + tilt[1]) * rad;
     const dx = Math.cos(lon), dy = Math.sin(lon);
     const cy = Math.cos(lat), sy = Math.sin(lat);
     function project([x, y, z]) {
@@ -116,9 +120,10 @@
     map.clearRect(-w / 2, -h / 2, w, h);
     circle(map, 0, 0, radius);
     const shade = map.createRadialGradient(-radius * .32, -radius * .36, 0, 0, 0, radius);
-    shade.addColorStop(0, '#ffffff76');
-    shade.addColorStop(.78, '#ffffff0e');
-    shade.addColorStop(1, '#4b4b460d');
+    shade.addColorStop(0, '#ffffffbd');
+    shade.addColorStop(.68, '#ffffff21');
+    shade.addColorStop(.93, '#4b4b4610');
+    shade.addColorStop(1, '#4b4b4625');
     map.fillStyle = shade;
     map.fill();
     map.lineWidth = .8;
@@ -143,10 +148,14 @@
     const dotSize = Math.max(.7, radius / 154);
     map.fillStyle = '#242628';
     map.beginPath();
+    grainCount = 0;
     for (const point of land) {
       const [x, y, z] = project(point);
       if (z <= 0) continue;
       const dot = dotSize * (.14 + .95 * Math.sqrt(z));
+      grains[grainCount++] = x;
+      grains[grainCount++] = y;
+      grains[grainCount++] = dot;
       map.moveTo(x + dot, y);
       map.arc(x, y, dot, 0, tau);
     }
@@ -171,6 +180,15 @@
     ctx.strokeStyle = '#e44b1e';
     ctx.stroke();
     if (!reduced.matches && travel > 0 && travel < 1) {
+      const a0 = ctx.globalAlpha;
+      for (let k = 1; k <= 14; k++) {
+        const f = Math.max(0, t - k * .008);
+        ctx.globalAlpha = a0 * (1 - k / 15) * .68;
+        circle(ctx, mix(mix(x, a, f), mix(a, u, f), f), mix(mix(y, b, f), mix(b, v, f), f), 2.7 - k * .12);
+        ctx.fillStyle = '#ff7336';
+        ctx.fill();
+      }
+      ctx.globalAlpha = a0;
       circle(ctx, px, py, 2.7);
       ctx.fillStyle = orange;
       ctx.fill();
@@ -193,6 +211,10 @@
     if (ctx.globalAlpha > .25) labels[key] = { x: tx + side * width / 2, y: ty, width };
     if (side) {
       const elbow = tx - side * Math.min(18, radius * .12);
+      const reveal = reduced.matches || (!entering && !active) ? 1 : ease((elapsed - 130) / 570);
+      const length = Math.hypot(elbow - x, ty - y) + Math.abs(tx - elbow);
+      ctx.setLineDash([length, length + 1]);
+      ctx.lineDashOffset = length * (1 - reveal);
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(elbow, ty);
@@ -203,14 +225,19 @@
       ctx.lineWidth = .8;
       ctx.strokeStyle = active ? orange : '#777771';
       ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.lineDashOffset = 0;
     }
     ctx.textAlign = side ? (side > 0 ? 'left' : 'right') : 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 4;
     ctx.strokeStyle = paper;
+    const labelAlpha = ctx.globalAlpha;
+    if (entering && !reduced.matches) ctx.globalAlpha *= ease((elapsed - 320) / 420);
     ctx.strokeText(name, tx, ty);
     ctx.fillStyle = active ? '#aa340f' : '#333532';
     ctx.fillText(name, tx, ty);
+    ctx.globalAlpha = labelAlpha;
 
     if (!side) {
       if (active) {
@@ -250,7 +277,14 @@
     const scene = views[view];
     const camera = scene[city].camera;
     const lon = mix(start[0], camera[0], t), lat = mix(start[1], camera[1], t);
-    if (!markers || lon !== current[0] || lat !== current[1]) {
+    let moving = false;
+    for (let axis = 0; axis < 2; axis++) {
+      const before = tilt[axis];
+      const diff = aim[axis] - before;
+      tilt[axis] = reduced.matches ? 0 : Math.abs(diff) < .025 ? aim[axis] : before + diff * (1 - Math.exp(-dt / 125));
+      moving ||= before !== tilt[axis];
+    }
+    if (!markers || moving || lon !== current[0] || lat !== current[1]) {
       current = [lon, lat];
       globe();
     }
@@ -273,7 +307,7 @@
       label(key, scene[key].label);
     }
     ctx.globalAlpha = 1;
-    if (!reduced.matches && (t < 1 || scene[city].label)) wake();
+    if (!reduced.matches && (moving || t < 1 || scene[city].label)) wake();
   }
 
   function wake() {
@@ -327,7 +361,16 @@
     if (city) switcher.dispatchEvent(new CustomEvent('locationselect', { detail: { city } }));
   });
   canvas.addEventListener('pointermove', event => {
-    if (event.pointerType === 'mouse') canvas.style.cursor = hit(event) ? 'pointer' : '';
+    if (event.pointerType !== 'mouse') return;
+    canvas.style.cursor = hit(event) ? 'pointer' : '';
+    if (reduced.matches) return;
+    aim[0] = (event.offsetX / w - .5) * 8;
+    aim[1] = (.5 - event.offsetY / h) * 6;
+    wake();
+  });
+  canvas.addEventListener('pointerleave', () => {
+    aim.fill(0);
+    wake();
   });
 
   if ('IntersectionObserver' in window) {
@@ -346,4 +389,10 @@
   });
   document.fonts?.ready.then(wake);
   resize();
+  return {
+    project() {
+      if (!markers) globe();
+      return { grains, count: grainCount / 3, origin: markers[city], radius };
+    }
+  };
 })();

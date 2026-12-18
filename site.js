@@ -17,35 +17,125 @@
     "The Revenant": [0, 0, 0, 0, 0, 0, 0, 2, 0, 0],
   };
   const all = Array(10).fill(0);
+  const sum = counts => counts.reduce((a, b) => a + b, 0);
   const select = document.getElementById('review-film');
+  const distribution = document.getElementById('score-bars');
+  const readout = document.getElementById('score-detail');
+  const note = document.getElementById('sample-note');
+  const dots = document.getElementById('score-dots');
+  const plot = dots.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   for (const [film, counts] of Object.entries(byFilm)) {
-    select.add(new Option(film, film));
+    select.add(new Option(film + ' · ' + sum(counts) + ' reviews', film));
     counts.forEach((n, i) => all[i] += n);
   }
 
+  // Fixed 0–100% scale. Dots are a texture for the shares, not individual reviews.
+  let counts = all, total = sum(all), peak = 0;
+  let points = [], chartFrame = 0;
+  function arrangeDots(animate) {
+    if (!plot) return;
+    const w = dots.clientWidth, h = dots.clientHeight;
+    if (!w || !h) return;
+    const ratio = Math.min(devicePixelRatio, 2);
+    dots.width = Math.round(w * ratio);
+    dots.height = Math.round(h * ratio);
+    plot.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const step = w < 450 ? 4 : 5;
+    const cols = Math.max(2, Math.round(w * .07 / step));
+    const size = cols * Math.round(h / step);
+    const old = points;
+    points = [];
+    let cumulative = 0;
+    counts.forEach((n, i) => {
+      cumulative += n;
+      const start = points.length;
+      const end = Math.round(size * cumulative / total);
+      for (let j = start; j < end; j++) {
+        const x = w * (i + .5) / 10 + ((j - start) % cols - (cols - 1) / 2) * step;
+        const row = Math.floor((j - start) / cols);
+        const rows = Math.ceil((end - start) / cols);
+        const y = h - (row + .5) * (h * n / total / rows);
+        points.push({ x, y, fromX: old[j]?.x ?? x, fromY: old[j]?.y ?? h, accent: i === peak });
+      }
+    });
+    const startTime = performance.now();
+    cancelAnimationFrame(chartFrame);
+    function render(now) {
+      plot.clearRect(0, 0, w, h);
+      const t = animate && !reduce.matches ? Math.min(1, Math.max(0, (now - startTime) / 620)) : 1;
+      points.forEach((point, i) => {
+        const a = Math.min(1, Math.max(0, t * 1.25 - (i % 13) / 48));
+        const ease = a * a * (3 - 2 * a);
+        const x = point.fromX + (point.x - point.fromX) * ease;
+        const lift = Math.min(h * .4, Math.abs(point.x - point.fromX) * .3);
+        const y = point.fromY + (point.y - point.fromY) * ease - Math.sin(ease * Math.PI) * lift;
+        plot.fillStyle = point.accent ? '#ff693b' : '#e1ded6';
+        plot.beginPath();
+        plot.arc(x, y, step * .3, 0, 2 * Math.PI);
+        plot.fill();
+      });
+      if (t < 1) chartFrame = requestAnimationFrame(render);
+    }
+    render(startTime);
+  }
+  function describeScore(i) {
+    const n = counts[i];
+    const share = +(n * 100 / total).toFixed(1);
+    return 'Score ' + (i + 1) + ' · ' + n + (n === 1 ? ' review' : ' reviews') + ' · ' + share + '%';
+  }
+  function inspectScore(i) {
+    readout.textContent = describeScore(i);
+    bars.forEach((bar, index) => bar.classList.toggle('inspected', i === index));
+  }
   const bars = all.map((_, i) => {
-    const el = document.createElement('li');
-    el.style.setProperty('--i', i);
-    el.innerHTML = '<span></span><i></i><b>' + (i + 1) + '</b>';
-    document.getElementById('score-bars').append(el);
-    return el;
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = '<span></span><b>' + (i + 1) + '</b>';
+    btn.addEventListener('pointerenter', () => inspectScore(i));
+    btn.addEventListener('focus', () => {
+      bars.forEach((bar, index) => bar.tabIndex = index === i ? 0 : -1);
+      inspectScore(i);
+    });
+    btn.addEventListener('click', () => inspectScore(i));
+    btn.addEventListener('keydown', event => {
+      const step = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: 9 }[event.key];
+      if (step === undefined) return;
+      event.preventDefault();
+      bars[(10 + step) % 10].focus({ preventScroll: true });
+    });
+    li.append(btn);
+    distribution.append(li);
+    return btn;
+  });
+  distribution.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'mouse') return;
+    const focused = bars.indexOf(document.activeElement);
+    inspectScore(focused === -1 ? peak : focused);
   });
   function updateChart() {
-    const counts = byFilm[select.value] || all;
-    const total = counts.reduce((a, b) => a + b);
-    const peak = Math.max(...counts);
-    const mean = counts.reduce((sum, n, i) => sum + (i + 1) * n, 0) / total;
+    counts = byFilm[select.value] || all;
+    total = sum(counts);
+    peak = counts.indexOf(Math.max(...counts));
+    const mean = counts.reduce((s, n, i) => s + (i + 1) * n, 0) / total;
     bars.forEach((bar, i) => {
-      const count = counts[i];
-      bar.style.setProperty('--height', count * 100 / peak + '%');
-      bar.classList.toggle('peak', count === peak);
-      bar.firstChild.textContent = count;
-      bar.setAttribute('aria-label', 'Score ' + (i + 1) + ', ' + count + (count === 1 ? ' review' : ' reviews'));
+      bar.style.setProperty('--height', counts[i] * 100 / total + '%');
+      bar.classList.toggle('peak', i === peak);
+      bar.firstChild.textContent = counts[i];
+      bar.tabIndex = i === peak ? 0 : -1;
+      bar.setAttribute('aria-label', describeScore(i));
     });
-    document.getElementById('review-summary').textContent =
-      total.toLocaleString('en-US') + ' reviews · Mean score ' + mean.toFixed(2) + ' / 10';
+    inspectScore(peak);
+    note.hidden = total !== 2;
+    const summary = document.getElementById('review-summary');
+    summary.textContent = total.toLocaleString('en-US') + ' reviews · Mean score ' + mean.toFixed(2) + ' / 10';
+    if (note.hidden) summary.removeAttribute('aria-describedby');
+    else summary.setAttribute('aria-describedby', note.id);
+    arrangeDots(true);
   }
   select.addEventListener('change', updateChart);
+  addEventListener('resize', () => arrangeDots(false));
   updateChart();
 
   const toggle = document.querySelector('.nav-toggle');
@@ -88,7 +178,6 @@
   highlight();
 
   // Each study uses native scrolling. A short screen gets the complete, unpinned spread.
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const stacked = matchMedia('(max-width: 760px)');
   const questionBlock = document.getElementById('interests');
   const heroRule = document.querySelector('.hero-progress-line');
@@ -117,9 +206,18 @@
     const copy = track.querySelector('.study-copy');
     const button = track.querySelector('.scene-next');
     const chapter = { track, scene, copy, button };
-    button.addEventListener('click', () => {
-      const top = track.getBoundingClientRect().top + scrollY - header.offsetHeight + 1;
-      window.scrollTo({ top: top + chapter.distance * .98, behavior: 'smooth' });
+    const topOfTrack = () => track.getBoundingClientRect().top + scrollY - header.offsetHeight + 1;
+    button.addEventListener('click', event => {
+      if (event.detail === 0) copy.querySelector('a').focus({ preventScroll: true });
+      else window.scrollTo({ top: topOfTrack() + chapter.distance * .96, behavior: 'smooth' });
+    });
+    // Expose both links in the normal tab order, even while the cover is showing.
+    scene.addEventListener('focusin', event => {
+      if (!chapter.distance || !event.target.matches(':focus-visible')) return;
+      const reading = copy.contains(event.target);
+      if (reading && track.classList.contains('reading') && Math.abs(scene.getBoundingClientRect().top - header.offsetHeight) < 2) return;
+      window.scrollTo({ top: topOfTrack() + (reading ? chapter.distance * .86 : 0), behavior: 'instant' });
+      paintStudies();
     });
     return chapter;
   });
@@ -133,9 +231,11 @@
       }
       chapter.distance = track.offsetHeight - scene.offsetHeight;
       chapter.last = null;
-      copy.inert = false;
-      chapter.button.inert = false;
-      if (!chapter.distance) scene.removeAttribute('style');
+      if (!chapter.distance) {
+        scene.removeAttribute('style');
+        track.classList.remove('reading');
+        chapter.button.tabIndex = 0;
+      }
     }
     paintStudies();
   }
@@ -148,16 +248,17 @@
     const entry = questionBlock.getBoundingClientRect().top;
     heroRule.style.opacity = reduce.matches ? 1 : phase(.53, 1, entry / innerHeight);
     const pathBounds = story.getBoundingClientRect();
-    const journey = stacked.matches
-      ? phase(innerHeight * .78, innerHeight * .65 - pathBounds.height, pathBounds.top)
-      : phase(innerHeight * .98, innerHeight * .25, pathBounds.top);
+    const journey = phase(innerHeight * .74, innerHeight * .62 - pathBounds.height, pathBounds.top);
     story.style.setProperty('--journey', reduce.matches ? 1 : journey.toFixed(3));
     for (const chapter of chapters) {
-      const { track, scene, copy, button, distance } = chapter;
+      const { track, scene, button, distance } = chapter;
       if (!distance) continue;
       const position = start - track.getBoundingClientRect().top;
       const p = clamp(position / distance);
-      if (!counted && chapter === chapters[0] && p > .25) {
+      // Scrub the camera only. A threshold starts the entire text transition,
+      // so stopping the scroll can never strand a dark heading or a hidden link.
+      const reading = p >= (track.classList.contains('reading') ? .29 : .36);
+      if (!counted && chapter === chapters[0] && reading) {
         if (p < .79) revealCount();
         else counted = true;
       }
@@ -166,23 +267,12 @@
       if (chapter.last === p && chapter.enter === enter) continue;
       chapter.last = p;
       chapter.enter = enter;
-      const exit = phase(.05, .34, p);
-      const fold = phase(.17, .64, p);
-      const values = {
-        progress: p, exit, fold,
-        title: (1 - exit) * phase(0, .71, enter),
-        zoom: 1 + .22 * (1 - enter) + .18 * exit - .17 * fold,
-        glow: .25 + .75 * Math.sin(p * Math.PI),
-        stat: phase(.22, .43, p),
-        copy: phase(.455, .65, p),
-        detail: phase(.54, .76, p),
-        highlight: phase(.66, .89, p)
-      };
-      for (const [key, value] of Object.entries(values)) {
-        scene.style.setProperty('--' + key, value.toFixed(4));
-      }
-      button.inert = p > .25;
-      copy.inert = p < .65;
+      track.classList.toggle('reading', reading);
+      button.tabIndex = reading ? -1 : 0;
+      const zoom = 1 + .16 * (1 - enter) + .12 * Math.sin(Math.PI * p);
+      scene.style.setProperty('--progress', p.toFixed(4));
+      scene.style.setProperty('--zoom', zoom.toFixed(4));
+      scene.style.setProperty('--glow', (.3 + .6 * Math.sin(Math.PI * p)).toFixed(4));
     }
   }
   addEventListener('scroll', () => {
