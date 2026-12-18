@@ -1,11 +1,11 @@
-// Education, in geographic context. No online map tiles or location services.
+// Places in the About section. No online map tiles or location services.
 (() => {
   const canvas = document.getElementById('academic-globe');
   const ctx = canvas?.getContext('2d');
-  if (!ctx) return;
+  const switcher = document.querySelector('.background-switcher');
+  if (!ctx || !switcher) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const controls = document.querySelectorAll('button[data-city]');
   const tau = 2 * Math.PI;
   const rad = Math.PI / 180;
   const orange = '#ed5123';
@@ -21,10 +21,31 @@
     return [r * Math.cos(lon * rad), r * Math.sin(lon * rad), Math.sin(lat * rad)];
   }
 
-  const cities = {
-    chicago: { name: 'Chicago', point: geographic(-87.65, 41.85), view: [-152, 9] },
-    sydney: { name: 'Sydney', point: geographic(151.21, -33.87), view: [-166, 1] },
-    christchurch: { name: 'Christchurch', point: geographic(172.63, -43.53), view: [-154, -8] }
+  const places = {
+    chicago: { name: 'Chicago', point: geographic(-87.65, 41.85) },
+    boulder: { name: 'Boulder', point: geographic(-105.27, 40.02) },
+    hk: { name: 'Hong Kong', point: geographic(114.17, 22.28) },
+    china: { name: 'China', point: geographic(105, 36) },
+    sydney: { name: 'Sydney', point: geographic(151.21, -33.87) },
+    christchurch: { name: 'Christchurch', point: geographic(172.63, -43.53) }
+  };
+  // Each view keeps the relevant places together on the visible hemisphere.
+  // A region has a centered label only, without a city pin or leader line.
+  const views = {
+    research: {
+      chicago: { camera: [-175, 50], label: [1.04, -.69] },
+      boulder: { camera: [-183, 50], label: [1.07, .07] },
+      hk: { camera: [-203, 44], label: [-1.02, .32] }
+    },
+    education: {
+      chicago: { camera: [-152, 9], label: [1.02, -.78] },
+      sydney: { camera: [-166, 1], label: [-1.04, .34] },
+      christchurch: { camera: [-154, -8], label: [.5, .8] }
+    },
+    industry: {
+      hk: { camera: [-233, 22], label: [1.1, .49] },
+      china: { camera: [-249, 31] }
+    }
   };
 
   // Public-domain land from naturalearthdata.com (ne_110m_land). On a 128-row
@@ -69,13 +90,13 @@
     grid.push(Array.from({ length: 121 }, (_, i) => geographic(i * 3, lat)));
   }
 
-  const labels = {};
   const base = document.createElement('canvas');
   const map = base.getContext('2d');
-  let w, h, radius, markers;
-  let city = 'chicago';
-  let current = [-167, -3], start = current;
-  let elapsed = 0, duration = 1650, frame = 0, last = 0;
+  let w, h, radius, markers, labels;
+  let { view, city } = switcher.dataset;
+  let current = [-182, 34], start = current;
+  let elapsed = 0, duration = 1100, frame = 0, last = 0;
+  let entering = false;
   let visible = !('IntersectionObserver' in window);
 
   function circle(c, x, y, r) {
@@ -131,58 +152,74 @@
     }
     map.fill();
     markers = {};
-    for (const key of Object.keys(cities)) markers[key] = project(cities[key].point);
+    for (const key in places) markers[key] = project(places[key].point);
   }
 
-  function arc(from, to, lift, travel) {
+  function arc(from, to, lift, travel, tracing) {
     const [x, y] = markers[from], [u, v] = markers[to];
     const a = (x + u) * .5 - (y - v) * lift;
     const b = (y + v) * .5 - (u - x) * lift;
+    // Split the curve at the moving dot to trace each leg on entry.
+    const t = Math.max(0, Math.min(1, travel));
+    const cx = mix(x, a, t), cy = mix(y, b, t);
+    const px = mix(cx, mix(a, u, t), t), py = mix(cy, mix(b, v, t), t);
     ctx.beginPath();
     ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(a, b, u, v);
+    if (tracing) ctx.quadraticCurveTo(cx, cy, px, py);
+    else ctx.quadraticCurveTo(a, b, u, v);
     ctx.lineWidth = 1.25;
     ctx.strokeStyle = '#e44b1e';
     ctx.stroke();
     if (!reduced.matches && travel > 0 && travel < 1) {
-      const px = mix(mix(x, a, travel), mix(a, u, travel), travel);
-      const py = mix(mix(y, b, travel), mix(b, v, travel), travel);
       circle(ctx, px, py, 2.7);
       ctx.fillStyle = orange;
       ctx.fill();
     }
   }
 
-  function label(key, offset, yText) {
-    const [x, y] = markers[key];
+  function label(key, [offset, yText] = [0, 0]) {
+    const [x, y, z] = markers[key];
+    if (z <= 0) return;
+    ctx.globalAlpha *= ease(z / .14);
     const active = key === city;
     const side = Math.sign(offset);
     const size = Math.max(10.5, Math.min(13, w * .03));
-    const name = cities[key].name.toUpperCase();
+    const name = places[key].name.toUpperCase();
     ctx.font = '500 ' + size + 'px "IBM Plex Mono", Consolas, monospace';
     const width = ctx.measureText(name).width;
     const limit = w / 2 - width - 3;
-    const tx = side * Math.min(limit, radius * Math.abs(offset));
-    const ty = yText * radius;
-    labels[key] = { x: tx + side * width / 2, y: ty, width };
-    const elbow = tx - side * Math.min(18, radius * .12);
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(elbow, ty);
-    ctx.lineTo(tx - side * 5, ty);
-    ctx.lineWidth = 2.4;
-    ctx.strokeStyle = paper;
-    ctx.stroke();
-    ctx.lineWidth = .8;
-    ctx.strokeStyle = active ? orange : '#777771';
-    ctx.stroke();
-    ctx.textAlign = side > 0 ? 'left' : 'right';
+    const tx = side ? side * Math.min(limit, radius * Math.abs(offset)) : x;
+    const ty = side ? yText * radius : y;
+    if (ctx.globalAlpha > .25) labels[key] = { x: tx + side * width / 2, y: ty, width };
+    if (side) {
+      const elbow = tx - side * Math.min(18, radius * .12);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(elbow, ty);
+      ctx.lineTo(tx - side * 5, ty);
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = paper;
+      ctx.stroke();
+      ctx.lineWidth = .8;
+      ctx.strokeStyle = active ? orange : '#777771';
+      ctx.stroke();
+    }
+    ctx.textAlign = side ? (side > 0 ? 'left' : 'right') : 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 4;
     ctx.strokeStyle = paper;
     ctx.strokeText(name, tx, ty);
     ctx.fillStyle = active ? '#aa340f' : '#333532';
     ctx.fillText(name, tx, ty);
+
+    if (!side) {
+      if (active) {
+        const length = width * (reduced.matches ? 1 : ease(elapsed / 550));
+        ctx.fillStyle = orange;
+        ctx.fillRect(x - length / 2, y + size * .56, length, 1.5);
+      }
+      return;
+    }
 
     if (active) {
       circle(ctx, x, y, 9);
@@ -205,25 +242,38 @@
   function draw(now) {
     frame = 0;
     if (!visible || !radius || document.hidden) return;
-    if (last && now - last < 31 && !reduced.matches) return wake();
-    elapsed += last ? Math.min(80, now - last) : 16;
+    if (last && elapsed >= duration && now - last < 31 && !reduced.matches) return wake();
+    const dt = last ? now - last : 16;
+    elapsed = reduced.matches ? duration : elapsed + dt;
     last = now;
-    const t = reduced.matches ? 1 : ease(elapsed / duration);
-    const view = cities[city].view;
-    const lon = mix(start[0], view[0], t), lat = mix(start[1], view[1], t);
+    const t = ease(elapsed / duration);
+    const scene = views[view];
+    const camera = scene[city].camera;
+    const lon = mix(start[0], camera[0], t), lat = mix(start[1], camera[1], t);
     if (!markers || lon !== current[0] || lat !== current[1]) {
       current = [lon, lat];
       globe();
     }
     ctx.clearRect(-w / 2, -h / 2, w, h);
     ctx.drawImage(base, -w / 2, -h / 2, w, h);
-    const phase = (elapsed % 5100) / 4100;
-    arc('christchurch', 'sydney', .35, phase / .22);
-    arc('sydney', 'chicago', .47, (phase - .22) / .78);
-    label('chicago', 1.02, -.78);
-    label('sydney', -1.04, .34);
-    label('christchurch', .5, .8);
-    if (!reduced.matches) wake();
+    // Fade the new labels in as the earth turns, clipping at the horizon.
+    const opacity = entering ? ease((t - .12) / .6) : 1;
+    if (view === 'education') {
+      const nearestEdge = Math.min(markers.christchurch[2], markers.sydney[2], markers.chicago[2]);
+      ctx.globalAlpha = opacity * ease(nearestEdge / .14);
+      const tracing = entering && !reduced.matches && elapsed < 1550;
+      const loopTime = entering ? Math.max(0, elapsed - 2250) : elapsed;
+      const phase = tracing ? (elapsed - 400) / 1150 : (loopTime % 5100) / 4100;
+      arc('christchurch', 'sydney', .35, phase / .22, tracing);
+      arc('sydney', 'chicago', .47, (phase - .22) / .78, tracing);
+    }
+    labels = {};
+    for (const key in scene) {
+      ctx.globalAlpha = opacity;
+      label(key, scene[key].label);
+    }
+    ctx.globalAlpha = 1;
+    if (!reduced.matches && (t < 1 || scene[city].label)) wake();
   }
 
   function wake() {
@@ -244,28 +294,24 @@
     markers = null;
     wake();
   }
-  function select(target) {
-    if (target === city || !cities[target]) return;
-    city = target;
+  switcher.addEventListener('locationchange', () => {
+    entering = view !== switcher.dataset.view;
+    ({ view, city } = switcher.dataset);
     start = current;
+    last = 0;
     elapsed = 0;
-    duration = 960;
-    for (const button of controls) button.setAttribute('aria-pressed', button.dataset.city === city);
+    duration = entering ? 1000 : 820;
+    labels = null;
     wake();
-  }
-  for (const button of controls) {
-    const choose = () => select(button.dataset.city);
-    button.addEventListener('focus', choose);
-    button.addEventListener('click', choose);
-  }
+  });
 
   // Map labels and pins are also tappable. The matching buttons expose the
   // same interaction to keyboard users and assistive technology.
   function hit(event) {
-    if (!markers) return;
+    if (!labels || !markers) return;
     const x = event.offsetX - w / 2, y = event.offsetY - h / 2;
     let closest = 18, target;
-    for (const key in markers) {
+    for (const key in labels) {
       const label = labels[key];
       if (Math.abs(x - label.x) < label.width / 2 + 6 && Math.abs(y - label.y) < 15) return key;
       const distance = Math.hypot(x - markers[key][0], y - markers[key][1]);
@@ -276,7 +322,10 @@
     }
     return target;
   }
-  canvas.addEventListener('click', event => select(hit(event)));
+  canvas.addEventListener('click', event => {
+    const city = hit(event);
+    if (city) switcher.dispatchEvent(new CustomEvent('locationselect', { detail: { city } }));
+  });
   canvas.addEventListener('pointermove', event => {
     if (event.pointerType === 'mouse') canvas.style.cursor = hit(event) ? 'pointer' : '';
   });
@@ -291,7 +340,10 @@
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
   else addEventListener('resize', resize);
   reduced.addEventListener('change', wake);
-  document.addEventListener('visibilitychange', wake);
+  document.addEventListener('visibilitychange', () => {
+    last = 0;
+    wake();
+  });
   document.fonts?.ready.then(wake);
   resize();
 })();

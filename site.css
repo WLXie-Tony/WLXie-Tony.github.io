@@ -210,11 +210,11 @@ details[open] p { animation: enter .45s ease-out }
   :is(.topics details,.method)[open]::details-content { height: auto }
 }
 @keyframes enter { from { opacity: 0; transform: translateY(9px) } }
-.js :is(.topics,.education,.bio) > .reveal:nth-child(2) { transition-delay: .09s }
-.js :is(.topics,.education,.bio) > .reveal:nth-child(3) { transition-delay: .16s }
+.js :is(.topics,.bio) > .reveal:nth-child(2) { transition-delay: .09s }
+.js :is(.topics,.bio) > .reveal:nth-child(3) { transition-delay: .16s }
 .js .topics > .reveal:nth-child(4) { transition-delay: .23s }
 
-/* A geographic index of the three universities. */
+/* About and the interactive globe. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     #about {
@@ -235,23 +235,52 @@ details[open] p { animation: enter .45s ease-out }
 .js .identity h2.seen em { animation-delay: .12s }
 #academic-globe { display: block; width: 100%; aspect-ratio: 1.55; margin-top: clamp(25px, 2.8vw, 46px) }
 .bio p.standfirst:not(.eyebrow) { margin: 0; color: var(--ink); font-size: clamp(24px,2.35vw,39px); letter-spacing: -.032em; line-height: 1.15; text-wrap: balance }
-.education { margin-top: 32px; border-bottom: 1px solid var(--line) }
-.education button {
-  width: 100%; display: grid; grid-template-columns: 104px 1fr auto; gap: 16px; align-items: center;
-  text-align: left; border-top: 1px solid var(--line); padding: 18px 2px; font-weight: 510; line-height: 1.4;
+.background-switcher { margin-top: 26px }
+.background-tabs { display: flex; position: relative; gap: clamp(18px,2.3vw,40px) }
+.background-tabs button {
+  min-height: 44px; padding: 6px 0 12px; color: var(--muted); font-size: clamp(16px,1.32vw,22px);
+  font-weight: 510; letter-spacing: -.02em; transition: color .25s;
 }
-.education button::after {
+.background-tabs :is([aria-selected=true], button:hover) { color: var(--ink) }
+.background-tabs::after {
+  content: ''; position: absolute; z-index: 1; bottom: -1px; left: 0; height: 2px; background: #de4820;
+  width: var(--tab-width); transform: translateX(var(--tab-left));
+  transition: width .42s ease, transform .52s cubic-bezier(.22,1,.36,1);
+}
+/* Reserve the tallest panel so switching never shifts the rest of the page. */
+.background-panels { display: grid }
+.background-panels > div { grid-area: 1 / 1; align-self: start; border-bottom: 1px solid var(--line) }
+.background-panels > [hidden] { display: block; visibility: hidden; pointer-events: none }
+.background-panels h3 { display: none }
+.background-panels button {
+  display: grid; grid-template-columns: 94px minmax(0,1fr) auto; gap: 16px; align-items: center;
+  width: 100%; min-height: 82px; text-align: left; border-top: 1px solid var(--line); padding: 14px 4px 14px 2px;
+  font-size: clamp(16px,1.2vw,21px); font-weight: 510; line-height: 1.4;
+}
+.background-panels button::after {
   content: ''; width: 8px; height: 8px; border: 1px solid #91918b; border-radius: 50%;
-  transition: background .3s, box-shadow .35s;
+  transition: background .25s, border-color .25s, box-shadow .4s;
 }
-.education :is([aria-pressed=true],button:hover)::after { background: var(--signal); border-color: var(--signal); box-shadow: 0 0 0 5px #ff5b3021 }
-.education .micro, .education small { color: var(--muted) }
-.education small { font-size: inherit; font-weight: 410 }
-.education small::before { content: ' · ' }
-.education [aria-pressed=true] .micro { color: var(--signal) }
-@media (max-width: 460px), (min-width: 761px) and (max-width: 1090px) {
-  .education small { display: block }
-  .education small::before { content: none }
+.background-panels button:is(:hover,:focus-visible)::after { border-color: var(--signal); box-shadow: 0 0 0 4px #ff5b3015 }
+.background-panels button[aria-pressed=true]::after {
+  background: var(--signal); border-color: var(--signal); box-shadow: 0 0 0 5px #ff5b3021;
+  animation: mark-location .55s ease-out;
+}
+.background-panels .micro { letter-spacing: .02em; color: var(--muted); transition: color .3s }
+.background-panels small { display: block; margin-top: 4px; color: var(--muted); font-size: .88em; font-weight: 410 }
+.background-panels [aria-pressed=true] .micro { color: var(--signal) }
+.background-switcher.seen [role=tabpanel]:not([hidden]) button { animation: enter .48s cubic-bezier(.2,.8,.3,1) backwards }
+.background-switcher.seen [role=tabpanel]:not([hidden]) button:nth-of-type(2) { animation-delay: 55ms }
+.background-switcher.seen [role=tabpanel]:not([hidden]) button:nth-of-type(3) { animation-delay: 110ms }
+@keyframes mark-location {
+  from { transform: scale(.72); box-shadow: 0 0 0 0 #ff5b3066 }
+  50% { transform: scale(1.1); box-shadow: 0 0 0 9px #ff5b3010 }
+}
+@media (scripting: none), print {
+  .background-tabs, .background-panels button::after { display: none }
+  .background-panels, .background-panels > [hidden] { display: block; visibility: visible }
+  .background-panels h3 { display: block; margin: 24px 0 10px }
+  .background-panels button { cursor: default }
 }
 
 /* Research. A full-bleed chapter cover folds into its own figure. */
@@ -465,7 +494,8 @@ dialog button { text-decoration: underline }
 @media (max-width: 1050px) {
   :root { --gutter: 5vw; --bar: 66px }
   .about-layout, .questions, .experiment { gap: 5vw }
-  .education button { grid-template-columns: 82px 1fr auto; gap: 10px }
+  .background-panels button { grid-template-columns: 70px minmax(0,1fr) auto; gap: 8px }
+  .background-panels .micro { font-size: 10px; letter-spacing: 0 }
   .bio p:not(.eyebrow), .study-copy p:not(.eyebrow), .experiment-copy p:not(.eyebrow), .topics p { font-size: 16.5px }
   .bio p.standfirst:not(.eyebrow) { font-size: 23px }
   .hero-hint, .hero-steps, .eyebrow { font-size: 10px }
@@ -501,11 +531,16 @@ dialog button { text-decoration: underline }
   .topics summary { font-size: 20px }
   .topics details p { margin-right: 2% }
   .topics .text-link { margin-top: 28px }
-  .about-layout { gap: 28px }
+  #about { padding-block: 42px }
+  .about-layout { gap: 20px }
   .bio { display: flex; flex-direction: column }
-  .bio .education { order: -1; margin: 0 0 32px }
+  .background-switcher { order: -1; margin: 0 0 26px }
+  .background-tabs { gap: clamp(14px,5vw,26px) }
+  .background-tabs button { font-size: clamp(14px,4.23vw,18px) }
+  .background-panels button { min-height: 74px; padding-block: 12px; font-size: 15px }
+  .background-panels .micro { font-size: 9.6px }
   .identity h2 { font-size: min(16vw, 88px) }
-  #academic-globe { width: min(100%,470px); margin: 20px auto 0 }
+  #academic-globe { width: min(100%,470px); margin: 8px auto 0 }
   .projection { left: 88%; translate: -88% -14% }
   .sequence.scrub { height: calc(var(--view) + 115svh) }
   .scene-intro h3 { font-size: min(12vw, 14svh); line-height: 1.02 }
@@ -525,9 +560,6 @@ dialog button { text-decoration: underline }
   .scrub .study-copy p:not(.eyebrow) { font-size: clamp(15px,2.1svh,18px); line-height: 1.42; margin-top: 12px }
   .scrub .study-copy .links { gap: 16px }
   .scrub .study-copy .text-link { font-size: 14px }
-  .education { font-size: 15px }
-  .education button { grid-template-columns: 76px 1fr auto }
-  .education .micro { font-size: 10px }
   .study-copy .links, .study-copy > a, .experiment-copy a { margin-top: 22px }
   .experiment-copy h4 { max-width: 16ch }
   #score-bars li { font-size: 10px }
@@ -561,6 +593,10 @@ dialog button { text-decoration: underline }
   .email-row { margin-block: 18px }
   footer .container, footer a { font-size: 12px }
   footer .container span:nth-child(2) { display: none }
+}
+@media (max-width: 354px) {
+  .background-panels button { grid-template-columns: minmax(0,1fr) auto; row-gap: 4px }
+  .background-panels button::after { grid-column: 2; grid-row: 1 / 3 }
 }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (height > 500px) {
   .hero { height: 266svh }

@@ -196,6 +196,67 @@
   layoutStudies();
   document.fonts.ready.then(layoutStudies);
 
+  // Each tab remembers its selected row. Two employers share the same map region.
+  const background = document.querySelector('.background-switcher');
+  const tabList = background.querySelector('[role=tablist]');
+  const tabs = [...tabList.querySelectorAll('[role=tab]')];
+  const panelFor = tab => document.getElementById(tab.getAttribute('aria-controls'));
+  let activeTab = tabList.querySelector('[aria-selected=true]');
+
+  function alignUnderline() {
+    tabList.style.setProperty('--tab-left', activeTab.offsetLeft + 'px');
+    tabList.style.setProperty('--tab-width', activeTab.offsetWidth + 'px');
+  }
+  function showLocation(row) {
+    const panel = panelFor(activeTab);
+    for (const button of panel.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', button === row);
+    }
+    background.dataset.view = activeTab.value;
+    background.dataset.city = row.dataset.city;
+    background.dispatchEvent(new CustomEvent('locationchange'));
+  }
+  function showTab(tab) {
+    if (tab === activeTab) return;
+    activeTab = tab;
+    for (const other of tabs) {
+      other.tabIndex = other === tab ? 0 : -1;
+      other.setAttribute('aria-selected', other === tab);
+      panelFor(other).hidden = other !== tab;
+    }
+    alignUnderline();
+    showLocation(panelFor(tab).querySelector('[aria-pressed=true]'));
+  }
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => showTab(tab));
+    for (const row of panelFor(tab).querySelectorAll('button')) {
+      row.addEventListener('click', () => showLocation(row));
+    }
+  }
+  tabList.addEventListener('keydown', event => {
+    const index = tabs.indexOf(activeTab);
+    let next;
+    switch (event.key) {
+      case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+      case 'ArrowRight': next = (index + 1) % tabs.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = tabs.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    showTab(tabs[next]);
+    activeTab.focus({ preventScroll: true });
+  });
+  background.addEventListener('locationselect', event => {
+    if (event.detail.city === background.dataset.city) return;
+    const rows = panelFor(activeTab).querySelectorAll('button');
+    const match = [...rows].find(row => row.dataset.city === event.detail.city);
+    if (match) showLocation(match);
+  });
+  alignUnderline();
+  document.fonts.ready.then(alignUnderline);
+  addEventListener('resize', alignUnderline);
+
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const reveal = new IntersectionObserver(entries => {
       for (const entry of entries) {
